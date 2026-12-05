@@ -94,7 +94,7 @@
 | `5_String/MinimumRotation.cpp` | — 無對應題 | 79 523 組（σ=3 n≤9 窮舉 + 週期串） | ✅ | test by CSES Minimal Rotation |
 | `5_String/LyndonFactorization.cpp` | `string/lyndon_factorization` **AC** 23 筆 · 0.032s/5s (1%) | 79 524 組（σ=3 n≤9 窮舉 + 週期串），依定義檢查：接起來是 s、每段嚴格小於自己的真後綴、各段不遞增 | ✅ | std_abs 原檔 + macro 契約（Duval，2026-09-30 加入） |
 | `5_String/De_Bruijn_sequence.cpp` | — 無對應題 | 416 組 (C,N,K)，每個長 N 字只出現一次 | ✅ | test by CF 102001 C |
-| `5_String/exSAM.cpp` | `string/number_of_substrings` **AC** 24 筆 · 0.065s/5s (1%) | — | 需要外部 `N` | test by CF 616 C, Lib-Checker Number of Substrings |
+| `5_String/exSAM.cpp` | `string/number_of_substrings` **AC** 24 筆 · 0.065s/5s (1%) | 20 000 組 1–4 個字串（長度 ≤ 8、字母 1–3 個）vs 暴力：每個不同子串的 `cnt` = 在所有字串的出現次數，沒有空狀態（`len[v] > len[link[v]]`）；另以 trie 依 BFS 序呼叫 `extend`，狀態數與 `cnt` 相同。4 個植入錯誤都抓得到 | 需要外部 `N`、`C` | test by CF 616 C, Lib-Checker Number of Substrings, local brute force |
 | `5_String/PalTree.cpp` | `string/eertree` **AC** 24 筆 · 0.171s/5s (3%) | `process()`：3 000 組最小回文分割 vs O(n³) 暴力（另驗 `cnt`）、3 000 組 CF 906E（driver 直接走 `diff`/`slink`）vs 區間暴力（含套用反轉驗證）、n = 5e5 計時 | ✅ | test by APIO 2014 palindrome, Lib-Checker Eertree；2026-11-25 加 series link 與 `process()` |
 | `5_String/MainLorentz.cpp` | `string/runenumerate` **AC** 24 筆 · 0.164s/5s (3%) | 20 000 組 n≤120（字母 1–4 個、含週期字串）vs 暴力：每個平方串恰回報一次，`N` 取最緊的 n/2 + 1 | 需要外部 `N`（> \|s\| / 2）與 Z-value 的 `Zalgo` | test by Lib-Checker Run Enumerate, local brute force |
 
@@ -359,6 +359,9 @@
 - **fac_no_p**：複雜度註解跟著拿掉 `mpow` 改成 `O(p^k + log_p n)`。
 - **Segment Tree Beats**：新增純文字筆記（節點要維護什麼、chmin 三種情況、合併、tag 順序、複雜度），程式碼不放進書。
 - **Centroid Decomposition**：移出書（comment out）。
+
+## 2026-12-06
+- **exSAM 改線上版**（57 → 43 行）：不再先建 trie 再 BFS（`insert` + `build`），改成插入時直接處理「轉移已存在」：`extend(p, c)` 開頭 `if (next[p][c]) return split(p, c);`。`split(p, c)` 回傳 `next[p][c]` 或其 clone，兩種情況（轉移已存在、沿 suffix link 找到 q）共用；舊版 clone 時 `len[next[q][i]] ? next[q][i] : 0` 的特判跟著消失。root = 1、`link[root] = 0` 當哨兵，迴圈寫 `p &&`，不用 `link = -1`。**介面改變**：節點為 `[1, tot]`，沒有 `build()`，`CNUM` → `C`、`lenSorted` → `ord`（clone 的狀態仍叫 `clone`）、`init()` → `reset()`（建構子會呼叫）、`solve()` → `count()`；用法：對每個字串 `insert(s)`，再 `count()`，`cnt` 意義不變，`ord` 是依 `len` 排序（`count()` 後）。輸入是 trie 時依 BFS 序 `sam[v] = extend(sam[par], c)`，`cnt` 自己加。狀態數與舊版相同；5·10⁵ 字元 0.07s。比較過 std_abs 的 `SAM.cpp`：單字串 SAM，多個字串各呼叫一次 `build` 時 20 000 組中 9 546 組 `cnt` 錯、18 924 組有空狀態，不採用。新增本地對拍。
 
 ## 2026-12-05
 - **Virtual Tree 改介面**（25 → 21 行）：舊版用全域 stack 建 `vG`，題目的程式要寫進 `solve()` 裡（`// do something`），之後還要 `reset`。改成 `virtual_tree(vs)` 回傳邊 `ed = {parent, child}`，演算法仍是單調 stack（每點一次 LCA、一次排序），沒有全域狀態、不需要外部 `N`；需要 `dfn[]`、`dep[]`、`LCA()`。邊的順序是子先於父（順著跑就是由下往上），根是 `ed.back().F`，`vs` 可以有重複。曾試過較短的「相鄰 LCA + 再排序」寫法（14 行，約 3k 次 LCA、兩次排序），n = 1e6、Σk = 2e6 實測：倍增 LCA 下最慢 3.04s vs stack 1.77s，樹剖 LCA 下 0.69s vs 0.47s，各種情況都慢 1.2–3 倍，所以留 stack 版。對拍改測回傳的邊（含重複點）、子先於父的順序與根；拿掉 `ed.pb(p, st.back())` 的變異會被抓到。新舊對比（n = 1e6、Σk = 2e6、去重的 key）：新版在 18 種情況都較快（倍增 LCA 為舊版的 0.37–0.97 倍時間，樹剖 0.26–0.74 倍），舊版 `vG` 的 `push_back` 與遞迴 `reset` 較慢；舊版在預設 8 MB stack 下深樹會因遞迴 `reset` 爆 stack，且 key 重複時會加自環 `vG[u] → u`、`reset` 無窮遞迴（路徑 1-2-3、key {3, 3, 1} 重現）。可測的 OJ：luogu P4103（n 1e6）、P2495、P3233，CF 613D。

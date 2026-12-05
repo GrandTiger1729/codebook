@@ -84,7 +84,7 @@
 | `5_String/KMP.cpp` | — 無對應題 | 200 000 組 σ≤3（空 pattern 不可） | 需要外部 `MAXN` | — |
 | `5_String/Z-value.cpp` | `string/zalgorithm` **AC** 29 筆 · 0.034s/5s (1%) | — | ✅ | test by Lib-Checker Z Algorithm |
 | `5_String/RollingHash.cpp` | — 無對應題 | 400 個字串（σ ≤ 3）的所有等長子字串對（220 萬對）：雜湊相等 ⇔ 子字串相等；`string` 與 `vector<int>` 一致 | ✅ | 2026-11-17 加入（mod 2^61−1、隨機底數） |
-| `5_String/Manacher.cpp` | `string/enumerate_palindromes` **AC** 24 筆 · 0.068s/5s (1%) | — | 需要外部 `SIZE` | test by Lib-Checker Enumerate Palindromes |
+| `5_String/Manacher.cpp` | `string/enumerate_palindromes` **AC** 24 筆 · 0.074s/5s (1%) | 20 000 組 n≤200 vs 暴力（字母含填充用的 `%`） | ✅ | test by Lib-Checker Enumerate Palindromes, local brute force |
 | `5_String/SA_LCP_becaido.cpp` | `string/suffixarray#becaido` **AC** 50 筆 · 0.167s/5s (3%) | — | ✅ | test by caido, Lib-Checker Suffix Array |
 | `5_String/SAIS-C++20.cpp` | `string/suffixarray` **AC** 50 筆 · 0.181s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組 | ✅ | 2026-11-22 書中改用 SAIS.cpp（註解掉） |
 | `5_String/SAIS.cpp` | `string/suffixarray#sais` **AC** 50 筆 · 0.064s/5s (1%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組；另 10 萬組 vs 暴力排序 | ✅ | 2026-11-22 改寫：教科書式 SA-IS（S/L 型、LMS、induce、命名遞迴），不用 C++20 ranges；n = 5e6 速度與 SAIS-C++20 相同 |
@@ -369,6 +369,7 @@
 - **Linear Equations 合併消去與正規化**（37 → 35 行）：主元列先除以主元，消去時倍數直接是 `-M[j][p]`，最後不必再正規化；`M[j][p]` 為 0 的列跳過，`k` 從主元行開始。一列輪到它時係數全為 0 就當場判斷無解（之後消去它的倍數都是 0，右邊不會再變）。`rank` 改名 `dim`（原本存的就是 m − 秩）；沒有主元的列不再寫進 `basis[k][m]`（原本值剛好是 0、陣列也夠大，所以沒出錯）。對 T 的要求不變（`+`、一元 `-`、`*`、`/`、`==`）。500×500 modint：滿秩 0.44 → 0.22s，秩 250 0.22 → 0.15s，秩 100 0.10 → 0.08s，90% 為 0 0.47 → 0.21s；Library Checker 0.515 → 0.265s。拿掉提前無解判斷的變異會被對拍抓到。
 - **MainLorentz 改寫可讀性**（32 → 23 行）：演算法不變。改成對 `s` 的區間 `[L, R)` 遞迴，`main_lorentz(s, 0, |s|)` 呼叫，位置直接是全域的，不必傳位移 `sft`。Z 函數從 4 次減成 2 次：`Zalgo(v + '%' + u)`、`Zalgo(ru + '%' + rv)` 的第 `l` 與第 `n + 1 - l` 項就是兩種情況要的最長共同前綴／後綴，邊界剛好落在 `%` 上得 0，不需要原本防越界的 `get()`（因此要求 `%` 不在 `s` 中）。兩種情況（中點 `p + l` 在 `M` 之前或之後）共用 `add(l, c, x, y)`（對所有 i ∈ [c − x, c + y) 有 s[i] = s[i + l]）：起點範圍是 `[max(c - x, c - l, M - 2l + 1), min(c + y - l, c - 1)]`，`M - 2l + 1` 表示平方串跨過 `M`，取代原本的 `left` 旗標；原本的 `cntr` 迴圈與 `nu + 1 + nv - 1 - (cntr - nu)` 這類索引拿掉。外部陣列大小 `kN` 改名 `N`，和其他模版一致（一般的 `N` ≥ \|s\| 一定夠，所以註解不再寫大小）。`n == 1` 改 `n < 2`（空字串原本會無限遞迴）。新增本地對拍（每個平方串恰回報一次）。
 - **Z-value 改回傳 vector**（9 → 9 行）：`make_z(s)` 填全域 `z[SIZE]` 改成 `vector<int> Zalgo(s)`（`z[0] = 0`），不再需要外部 `SIZE`。MainLorentz 呼叫的 `Zalgo(s)` 原本書上沒有、只靠 driver 補上，現在由 Z-value 提供；兩個 driver 與 MainLorentz 對拍都改成直接 include `Z-value.cpp`。
+- **Manacher 改回傳 vector**（16 → 15 行）：全域 `z[SIZE]` 改成回傳 `z`（仿 ckiseki）：`z[i] - 1` 是以填充字串 `t = %s[0]%s[1]%...%` 的 `t[i]` 為中心的最長回文長度（`s[j]` 為 `i = 2j + 1`，`s[j]`、`s[j + 1]` 之間為 `i = 2j + 2`），取代原本 `z[2i + 1] / 2` 的「半徑」（`aba`、`abba` 都是 2）。不再需要外部 `SIZE`，也不再和 Z-value 的全域 `z` 撞名；字串可以含 `%`（填充字元只會和填充字元比較）。試過在函式內換成長度 2n − 1 的陣列：用 `pb` 慢約 4 ms，原地換又要處理空字串，所以直接回傳 `z`。新增本地對拍；拿掉 `r - i` 上限的變異會被抓到。
 
 ## 2026-11-26
 - **Bipartite Matching `cover()`**：試過改用最後一次 `bfs()` 的 `dis`（−7 行，測試都過），撤回：會依賴 `bfs()` 的內部行為。記在 `docs/SPACE.md`。

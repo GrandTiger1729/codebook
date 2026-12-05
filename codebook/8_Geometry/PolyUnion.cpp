@@ -1,13 +1,12 @@
-double rat(pll a, pll b) {
-  return sign(b.X) ? 1. * a.X / b.X : 1. * a.Y / b.Y;
-} // all poly. should be ccw
+// area of union; polygons ccw, simple (not nec. convex)
 double polyUnion(vector<vector<pll>> &poly) {
   double res = 0;
   for (auto &p : poly) FOR (a, 0, SZ(p) - 1) {
     pll A = p[a], B = p[(a + 1) % SZ(p)];
+    auto t = [&](pll P) // P = A + t (B - A)
+    { return 1. * dot(P - A, B - A) / abs2(B - A); };
     vector<pair<double, int>> segs = {{0, 0}, {1, 0}};
-    for (auto &q : poly) {
-      if (&p == &q) continue;
+    for (auto &q : poly) if (&q != &p)
       FOR (b, 0, SZ(q) - 1) {
         pll C = q[b], D = q[(b + 1) % SZ(q)];
         int sc = ori(A, B, C), sd = ori(A, B, D);
@@ -17,20 +16,14 @@ double polyUnion(vector<vector<pll>> &poly) {
           segs.pb(sa / (sa - sb), sign(sc - sd));
         }
         if (!sc && !sd && &q < &p &&
-          sign(dot(B - A, D - C)) > 0) {
-          segs.emplace_back(rat(C - A, B - A), 1);
-          segs.emplace_back(rat(D - A, B - A), -1);
-        }
+          sign(dot(B - A, D - C)) > 0)
+          segs.pb(t(C), 1), segs.pb(t(D), -1);
       }
-    }
     sort(ALL(segs));
-    for (auto &s : segs) s.X = clamp(s.X, 0.0, 1.0);
-    double sum = 0;
-    int cnt = segs[0].Y;
-    FOR (j, 1, SZ(segs) - 1) {
-      if (!cnt) sum += segs[j].X - segs[j - 1].X;
-      cnt += segs[j].Y;
-    }
+    for (auto &s : segs) s.X = clamp(s.X, 0., 1.);
+    double sum = 0; int cnt = 0;
+    FOR (j, 1, SZ(segs) - 1) if (!(cnt += segs[j - 1].Y))
+      sum += segs[j].X - segs[j - 1].X;
     res += cross(A, B) * sum;
   }
   return res / 2;

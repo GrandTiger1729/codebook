@@ -359,6 +359,9 @@
 - **Segment Tree Beats**：新增純文字筆記（節點要維護什麼、chmin 三種情況、合併、tag 順序、複雜度），程式碼不放進書。
 - **Centroid Decomposition**：移出書（comment out）。
 
+## 2026-12-05
+- **PolyUnion 縮短**（37 → 30 行）：`rat()` 拿掉，改成邊內 lambda `t(P) = dot(P - A, B - A) / abs2(B - A)`（共線同向時等價，註解 `P = A + t (B - A)`）；開頭註解改成「area of union; polygons ccw, simple」；`continue` 併進 `for` 的條件；兩個 `emplace_back` 併成一行 `pb`；clamp 改用 `0.`；計數迴圈把 `cnt` 的累加併進 `if`。對拍 20 000 組通過；把重疊邊的 ±1 對調的變異會被抓到。速度與舊版相同（100–400 個多邊形、座標到 1e9，面積完全一致）。仍 25 頁。
+
 ## 2026-11-26
 - **Bipartite Matching `cover()`**：試過改用最後一次 `bfs()` 的 `dis`（−7 行，測試都過），撤回：會依賴 `bfs()` 的內部行為。記在 `docs/SPACE.md`。
 - 新增 `docs/SPACE.md`：量過但還沒採用的省行方法與可拿出書的模板，下次超頁時用。

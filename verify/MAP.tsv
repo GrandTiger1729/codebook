@@ -53,7 +53,7 @@ string/lyndon_factorization	lyndon_factorization.cpp	5_String/LyndonFactorizatio
 string/eertree	eertree.cpp	5_String/PalTree.cpp	trie parents are not stored, driver recovers them from next[]
 number_theory/rational_approximation	rational_approximation.cpp	9_Else/BinarySearchOnFraction.cpp	driver defines the template's declared pred(); the "<= x/y" side is the same search on the reciprocal
 graph/min_cost_b_flow	-	4_Flow_Matching/MinCostCirculation.cpp	LC additionally requires the dual variables p_v, infeasibility detection, and answers that may exceed 2^64; the template computes only the circulation's flow and exposes no potentials.
-string/runenumerate	runenumerate.cpp	5_String/MainLorentz.cpp	template calls a Zalgo(s) returning a vector, which the codebook does not have (Z-value.cpp fills a global instead); driver supplies it plus the run post-processing and minimal-period filter
+string/runenumerate	runenumerate.cpp	5_String/MainLorentz.cpp	driver includes Z-value.cpp, merges the squares into runs and keeps those with a minimal period
 geo/closest_pair	closest_pair.cpp	8_Geometry/ClosestPair.cpp	
 geo/minimum_enclosing_circle	minimum_enclosing_circle.cpp	8_Geometry/Minimum_Enclosing_Circle.cpp + 8_Geometry/Heart.cpp	driver marks a point as on the boundary when |p-c| > r-1e-6
 polynomial/polynomial_taylor_shift	fps.cpp -DOP_SHIFT	7_Polynomial/Polynomial_Operation.cpp	

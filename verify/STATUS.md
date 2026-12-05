@@ -82,7 +82,7 @@
 | 模版 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|
 | `5_String/KMP.cpp` | — 無對應題 | 200 000 組 σ≤3（空 pattern 不可） | 需要外部 `MAXN` | — |
-| `5_String/Z-value.cpp` | `string/zalgorithm` **AC** 29 筆 · 0.040s/5s (1%) | — | 需要外部 `SIZE` | test by Lib-Checker Z Algorithm |
+| `5_String/Z-value.cpp` | `string/zalgorithm` **AC** 29 筆 · 0.034s/5s (1%) | — | ✅ | test by Lib-Checker Z Algorithm |
 | `5_String/RollingHash.cpp` | — 無對應題 | 400 個字串（σ ≤ 3）的所有等長子字串對（220 萬對）：雜湊相等 ⇔ 子字串相等；`string` 與 `vector<int>` 一致 | ✅ | 2026-11-17 加入（mod 2^61−1、隨機底數） |
 | `5_String/Manacher.cpp` | `string/enumerate_palindromes` **AC** 24 筆 · 0.068s/5s (1%) | — | 需要外部 `SIZE` | test by Lib-Checker Enumerate Palindromes |
 | `5_String/SA_LCP_becaido.cpp` | `string/suffixarray#becaido` **AC** 50 筆 · 0.167s/5s (3%) | — | ✅ | test by caido, Lib-Checker Suffix Array |
@@ -95,7 +95,7 @@
 | `5_String/De_Bruijn_sequence.cpp` | — 無對應題 | 416 組 (C,N,K)，每個長 N 字只出現一次 | ✅ | test by CF 102001 C |
 | `5_String/exSAM.cpp` | `string/number_of_substrings` **AC** 24 筆 · 0.065s/5s (1%) | — | 需要外部 `N` | test by CF 616 C, Lib-Checker Number of Substrings |
 | `5_String/PalTree.cpp` | `string/eertree` **AC** 24 筆 · 0.171s/5s (3%) | `process()`：3 000 組最小回文分割 vs O(n³) 暴力（另驗 `cnt`）、3 000 組 CF 906E（driver 直接走 `diff`/`slink`）vs 區間暴力（含套用反轉驗證）、n = 5e5 計時 | ✅ | test by APIO 2014 palindrome, Lib-Checker Eertree；2026-11-25 加 series link 與 `process()` |
-| `5_String/MainLorentz.cpp` | `string/runenumerate` **AC** 24 筆 · 0.165s/5s (3%) | — | 需要外部 `kN` | test by Lib-Checker Run Enumerate |
+| `5_String/MainLorentz.cpp` | `string/runenumerate` **AC** 24 筆 · 0.164s/5s (3%) | 20 000 組 n≤120（字母 1–4 個、含週期字串）vs 暴力：每個平方串恰回報一次，`N` 取最緊的 n/2 + 1 | 需要外部 `N`（> \|s\| / 2）與 Z-value 的 `Zalgo` | test by Lib-Checker Run Enumerate, local brute force |
 
 ## Math
 
@@ -367,6 +367,8 @@
 - **Minimum Clique Cover → Chromatic Number**（30 → 28 行）：改成直接算色數（clique cover 對補圖呼叫）。**修 bug**：舊版 mod 2³²，n = 25 的 K13 + K6 + K6 回傳 14（應為 13）；改 mod 1e9+7。獨立集數改用 I(S) = I(S∖{v}) + I(S∖N[v]) 一次 O(2ⁿ)，並依 I(S) 的值合併後才做 k 次方（ei1333 的寫法）；n = 25 舊 0.49–0.77s → 新約 0.07s，記憶體 259 → 133 MB。新增 Library Checker `graph/chromatic_number`。Theorem 著色那條公式移進模板註解。
 - **Maximum Clique Dyn → Maximum Clique**（53 → 36 行）：換成 BBMC（San Segundo）：顏色類整批用 bitset 求（取最小點、刪掉它與鄰居，重複），從最大顏色往回分支，`目前大小 + 顏色 ≤ 最佳` 就剪枝；開始時把點依度數由大到小重新編號（不重編號最多慢 12 倍，由小到大慢百倍以上），`sol` 會換回原編號。`init` 改建構子 `MaxClique mc(n)`。隨機圖：n = 150 密度 80%／90% 舊 0.14／0.34s → 新 0.04／0.11s，n = 200 密度 80% 1.5 → 0.42s、90% >30s → 14s，n = 250 密度 60% 0.15 → 0.04s；註解改成 fast when n <= 150。原本沒收進書的舊 `Maximum_Clique.cpp`（Bron–Kerbosch 版）被覆蓋。新增 Library Checker `graph/maximum_independent_set` driver（對補圖找最大團）。
 - **Linear Equations 合併消去與正規化**（37 → 35 行）：主元列先除以主元，消去時倍數直接是 `-M[j][p]`，最後不必再正規化；`M[j][p]` 為 0 的列跳過，`k` 從主元行開始。一列輪到它時係數全為 0 就當場判斷無解（之後消去它的倍數都是 0，右邊不會再變）。`rank` 改名 `dim`（原本存的就是 m − 秩）；沒有主元的列不再寫進 `basis[k][m]`（原本值剛好是 0、陣列也夠大，所以沒出錯）。對 T 的要求不變（`+`、一元 `-`、`*`、`/`、`==`）。500×500 modint：滿秩 0.44 → 0.22s，秩 250 0.22 → 0.15s，秩 100 0.10 → 0.08s，90% 為 0 0.47 → 0.21s；Library Checker 0.515 → 0.265s。拿掉提前無解判斷的變異會被對拍抓到。
+- **MainLorentz 改寫可讀性**（32 → 23 行）：演算法不變。改成對 `s` 的區間 `[L, R)` 遞迴，`main_lorentz(s, 0, |s|)` 呼叫，位置直接是全域的，不必傳位移 `sft`。Z 函數從 4 次減成 2 次：`Zalgo(v + '%' + u)`、`Zalgo(ru + '%' + rv)` 的第 `l` 與第 `n + 1 - l` 項就是兩種情況要的最長共同前綴／後綴，邊界剛好落在 `%` 上得 0，不需要原本防越界的 `get()`（因此要求 `%` 不在 `s` 中）。兩種情況（中點 `p + l` 在 `M` 之前或之後）共用 `add(l, c, x, y)`（對所有 i ∈ [c − x, c + y) 有 s[i] = s[i + l]）：起點範圍是 `[max(c - x, c - l, M - 2l + 1), min(c + y - l, c - 1)]`，`M - 2l + 1` 表示平方串跨過 `M`，取代原本的 `left` 旗標；原本的 `cntr` 迴圈與 `nu + 1 + nv - 1 - (cntr - nu)` 這類索引拿掉。外部陣列大小 `kN` 改名 `N`，和其他模版一致（一般的 `N` ≥ \|s\| 一定夠，所以註解不再寫大小）。`n == 1` 改 `n < 2`（空字串原本會無限遞迴）。新增本地對拍（每個平方串恰回報一次）。
+- **Z-value 改回傳 vector**（9 → 9 行）：`make_z(s)` 填全域 `z[SIZE]` 改成 `vector<int> Zalgo(s)`（`z[0] = 0`），不再需要外部 `SIZE`。MainLorentz 呼叫的 `Zalgo(s)` 原本書上沒有、只靠 driver 補上，現在由 Z-value 提供；兩個 driver 與 MainLorentz 對拍都改成直接 include `Z-value.cpp`。
 
 ## 2026-11-26
 - **Bipartite Matching `cover()`**：試過改用最後一次 `bfs()` 的 `dis`（−7 行，測試都過），撤回：會依賴 `bfs()` 的內部行為。記在 `docs/SPACE.md`。

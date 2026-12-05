@@ -75,3 +75,4 @@ polynomial/compositional_inverse_of_formal_power_series_large	compositional_inve
 string/suffixarray#sais	suffixarray_sais_vec.cpp	5_String/SAIS.cpp	
 graph/chromatic_number	chromatic_number.cpp	2_Graph/ChromaticNumber.cpp	
 graph/maximum_independent_set	maximum_independent_set.cpp	2_Graph/Maximum_Clique.cpp	driver finds a max clique of the complement
+graph/bipartite_edge_coloring	bipartite_edge_coloring.cpp	2_Graph/Vizing.cpp	bip = 1; worst_* RE expected: O(n * Delta) memory, Delta = 65535

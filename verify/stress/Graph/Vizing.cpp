@@ -2,56 +2,48 @@
 #include "stress.h"
 #include "2_Graph/Vizing.cpp"
 
+void check(int n, vector<pair<int, int>> &E, bool bip) {
+  vector<int> deg(n);
+  for (auto [u, v] : E) deg[u]++, deg[v]++;
+  int D = n ? *max_element(deg.begin(), deg.end()) : 0;
+  auto col = vizing(n, E, bip);
+  assert(col.size() == E.size());
+  vector<set<int>> seen(n);
+  FOR (i, 0, (int)E.size() - 1) {
+    auto [u, v] = E[i];
+    int c = col[i];
+    assert(0 <= c && c < D + !bip);
+    assert(seen[u].insert(c).S && seen[v].insert(c).S);
+  }
+}
+
 int main() {
-  int cases = 0;
-  for (int it = 0; it < 4000; it++) {
-    int n = it % 4 ? rnd(1, 12) : rnd(13, 104);
-    int dens = rnd(0, 100);
+  int cases = 0, bcases = 0;
+  for (int it = 0; it < 20000; it++) {
+    int n = it % 4 ? rnd(1, 12) : rnd(13, 104), dens = rnd(0, 100);
     vector<pair<int, int>> E;
-    FOR (i, 1, n) FOR (j, i + 1, n) if (rnd(0, 99) < dens) rnd(0, 1) ? E.pb(i, j) : E.pb(j, i);
+    FOR (i, 0, n - 1) FOR (j, i + 1, n - 1) if (rnd(0, 99) < dens) rnd(0, 1) ? E.pb(i, j) : E.pb(j, i);
     shuffle(E.begin(), E.end(), rng);
-    vector<int> deg(n + 1);
-    for (auto [u, v] : E) deg[u]++, deg[v]++;
-    int D = *max_element(deg.begin(), deg.end());
-    vizing::init(n);
-    vizing::solve(E);
-    for (auto [u, v] : E) {
-      int c = vizing::G[u][v];
-      assert(c == vizing::G[v][u] && 1 <= c && c <= D + 1);
-    }
-    FOR (u, 1, n) {
-      vector<int> seen(D + 2);
-      FOR (v, 1, n) if (int c = vizing::G[u][v]) assert(!seen[c]++);
-      int cnt = 0;
-      FOR (v, 1, n) cnt += !!vizing::G[u][v];
-      assert(cnt == deg[u]); // no phantom edges
-    }
-    cases++;
+    check(n, E, 0), cases++;
   }
   // bip = 1 on bipartite graphs: Delta colours (Konig)
-  int bcases = 0;
-  for (int it = 0; it < 4000; it++) {
-    int n = it % 4 ? rnd(2, 12) : rnd(13, 104), l = rnd(1, n - 1);
-    int dens = rnd(0, 100);
+  for (int it = 0; it < 20000; it++) {
+    int n = it % 4 ? rnd(2, 12) : rnd(13, 104), l = rnd(1, n - 1), dens = rnd(0, 100);
     vector<pair<int, int>> E;
-    FOR (i, 1, l) FOR (j, l + 1, n) if (rnd(0, 99) < dens) rnd(0, 1) ? E.pb(i, j) : E.pb(j, i);
+    FOR (i, 0, l - 1) FOR (j, l, n - 1) if (rnd(0, 99) < dens) rnd(0, 1) ? E.pb(i, j) : E.pb(j, i);
     shuffle(E.begin(), E.end(), rng);
-    vector<int> deg(n + 1);
-    for (auto [u, v] : E) deg[u]++, deg[v]++;
-    int D = *max_element(deg.begin(), deg.end());
-    vizing::init(n);
-    vizing::solve(E, 1);
-    for (auto [u, v] : E) {
-      int c = vizing::G[u][v];
-      assert(c == vizing::G[v][u] && 1 <= c && c <= D);
-    }
-    FOR (u, 1, n) {
-      vector<int> seen(D + 2);
-      int cnt = 0;
-      FOR (v, 1, n) if (int c = vizing::G[u][v]) assert(!seen[c]++), cnt++;
-      assert(cnt == deg[u]);
-    }
-    bcases++;
+    check(n, E, 1), bcases++;
   }
+  // bip = 1 on bipartite multigraphs (LC allows parallel edges)
+  int mcases = 0;
+  for (int it = 0; it < 20000; it++) {
+    int n = it % 4 ? rnd(2, 12) : rnd(13, 104), l = rnd(1, n - 1), m = rnd(0, 4 * n);
+    vector<pair<int, int>> E;
+    FOR (i, 1, m) { int a = rnd(0, l - 1), b = rnd(l, n - 1); rnd(0, 1) ? E.pb(a, b) : E.pb(b, a); }
+    if (it % 2) FOR (i, 1, m / 2) E.pb(E[rnd(0, (int)E.size() - 1)]); // force many duplicates
+    shuffle(E.begin(), E.end(), rng);
+    check(n, E, 1), mcases++;
+  }
+  printf("%d bipartite multigraphs OK; ", mcases);
   printf("%d graphs, n<=104, proper & <= Delta+1 colours; %d bipartite with bip=1, <= Delta\n", cases, bcases);
 }

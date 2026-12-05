@@ -2,6 +2,7 @@
 // exSAM vs brute force on several strings: for every distinct substring t,
 // cnt of its state = occurrences of t over all strings; states are nonempty
 // (len[v] > len[link[v]]), so the distinct count is sum len[v] - len[link[v]].
+// lcs(t) vs brute force over the substrings of t.
 // Also trie input: extend(sam[par], c) in BFS order must give the same SAM.
 #include "stress.h"
 const int N = 200, C = 3;
@@ -44,6 +45,15 @@ int main() {
       }
     }
     y.count(); assert(y.tot == x.tot);
+    // lcs(t) vs the longest substring of t in occ
+    FOR (rep, 1, 3) {
+      string t; int L = rnd(0, 10);
+      FOR (j, 1, L) t += char('a' + rnd(0, C - 1));
+      int want = 0;
+      FOR (i, 0, L - 1) FOR (j, i, L - 1)
+        if (occ.count(t.substr(i, j - i + 1))) want = max(want, j - i + 1);
+      assert(x.lcs(t) == want);
+    }
     for (auto &[t, c] : occ) {
       int p = 1, r = 1;
       for (char ch : t) p = x.next[p][ch - 'a'], r = y.next[r][ch - 'a'];

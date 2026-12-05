@@ -40,4 +40,15 @@ struct exSAM { // root = 1, link[root] = 0
     for (int i = tot - 1; i; i--)
       cnt[link[ord[i]]] += cnt[ord[i]];
   }
+  // longest substr of t that occurs in some inserted string
+  int lcs(const string &t) {
+    int v = 1, l = 0, ans = 0;
+    for (char ch : t) {
+      int c = ch - 'a';
+      while (v > 1 && !next[v][c]) v = link[v], l = len[v];
+      if (next[v][c]) v = next[v][c], l++;
+      ans = max(ans, l);
+    }
+    return ans;
+  }
 };

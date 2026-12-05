@@ -3,7 +3,7 @@
 const int N = 64;
 #include "2_Graph/Maximum_Clique_Dyn.cpp"
 
-MaxClique mc;
+
 ll adj[N];
 int best, n;
 void bk(ll R, int rs, ll P) { // plain branch & bound
@@ -18,7 +18,7 @@ int main() {
   for (int it = 0; it < 6000; it++) {
     n = it % 3 ? rnd(0, 16) : rnd(17, 60);
     int dens = rnd(0, 100);
-    mc.init(n);
+    MaxClique mc(n);
     FOR (i, 0, n - 1) adj[i] = 0;
     FOR (i, 0, n - 1) FOR (j, i + 1, n - 1) if (rnd(0, 99) < dens)
       mc.add_edge(i, j), adj[i] |= 1LL << j, adj[j] |= 1LL << i;

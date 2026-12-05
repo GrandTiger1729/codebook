@@ -1,41 +1,36 @@
-struct Maximum_Clique {
-  typedef bitset<SIZE> bst;
-  bst N[SIZE], empty;
-  int p[SIZE], n, ans;
-  void BronKerbosch2(bst R, bst P, bst X) {
-    if (P == empty && X == empty)
-      return ans = max(ans, (int)R.count()), void();
-    bst tmp = P | X;
-    int u;
-    if ((R | P | X).count() <= ans) return;
-    FOR (uu, 0, n - 1) {
-      u = p[uu];
-      if (tmp[u] == 1) break;
-    }
-    // if (double(clock())/CLOCKS_PER_SEC > .999)
-    // return;
-    bst now2 = P & ~N[u];
-    FOR (vv, 0, n - 1) {
-      int v = p[vv];
-      if (now2[v] == 1) {
-        R[v] = 1;
-        BronKerbosch2(R, P & N[v], X & N[v]);
-        R[v] = 0, P[v] = 0, X[v] = 1;
+struct MaxClique { // 0-base, n <= N, fast when n <= 150
+  int n, ans; bitset<N> G[N], adj[N]; vector<int> cur, sol;
+  MaxClique(int n) : n(n) {}
+  void add_edge(int u, int v) { G[u][v] = G[v][u] = 1; }
+  void dfs(bitset<N> P) {
+    vector<pair<int, int>> ord; // {v, colour}, by colour
+    int lo = ans - (int)cur.size() + 1;
+    bitset<N> U = P;
+    for (int k = 1; U.any(); k++)
+      for (auto Q = U; Q.any();) {
+        int v = Q._Find_first();
+        Q &= ~adj[v], Q[v] = U[v] = 0;
+        if (k >= lo) ord.pb(v, k);
       }
+    for (int i = ord.size() - 1; i >= 0; i--) {
+      auto [v, k] = ord[i];
+      if ((int)cur.size() + k <= ans) return;
+      cur.pb(v);
+      if (auto Q = P & adj[v]; Q.any()) dfs(Q);
+      else if ((int)cur.size() > ans)
+        ans = cur.size(), sol = cur;
+      cur.pop_back(), P[v] = 0;
     }
   }
-  void init(int _n) {
-    n = _n;
-    FOR (i, 0, n - 1) N[i].reset();
-  }
-  void add_edge(int u, int v) {
-    N[u][v] = N[v][u] = 1;
-  }
-  int solve() { // remember srand
-    bst R, P, X;
-    ans = 0, P.flip();
-    FOR (i, 0, n - 1) p[i] = i;
-    shuffle(p, p + n, rng), BronKerbosch2(R, P, X);
+  int solve() { // relabel: larger degree, smaller index
+    vector<int> id(n); iota(id.begin(), id.end(), 0);
+    sort(id.begin(), id.end(), [&](int a, int b)
+      { return G[a].count() > G[b].count(); });
+    FOR (i, 0, n - 1) FOR (j, 0, n - 1)
+      adj[i][j] = G[id[i]][id[j]];
+    bitset<N> P; FOR (i, 0, n - 1) P[i] = 1;
+    ans = 0, cur.clear(), sol.clear(), dfs(P);
+    for (int &v : sol) v = id[v];
     return ans;
   }
-} G;
+};

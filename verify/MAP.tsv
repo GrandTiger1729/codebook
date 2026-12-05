@@ -74,3 +74,4 @@ polynomial/compositional_inverse_of_formal_power_series	compositional_inverse.cp
 polynomial/compositional_inverse_of_formal_power_series_large	compositional_inverse.cpp	7_Polynomial/Polynomial_Operation.cpp	
 string/suffixarray#sais	suffixarray_sais_vec.cpp	5_String/SAIS.cpp	
 graph/chromatic_number	chromatic_number.cpp	2_Graph/ChromaticNumber.cpp	
+graph/maximum_independent_set	maximum_independent_set.cpp	2_Graph/Maximum_Clique.cpp	driver finds a max clique of the complement

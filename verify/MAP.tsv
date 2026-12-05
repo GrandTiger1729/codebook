@@ -73,3 +73,4 @@ geo/furthest_pair	furthest_pair.cpp	8_Geometry/FarthestPair.cpp + 8_Geometry/Con
 polynomial/compositional_inverse_of_formal_power_series	compositional_inverse.cpp	7_Polynomial/Polynomial_Operation.cpp	
 polynomial/compositional_inverse_of_formal_power_series_large	compositional_inverse.cpp	7_Polynomial/Polynomial_Operation.cpp	
 string/suffixarray#sais	suffixarray_sais_vec.cpp	5_String/SAIS.cpp	
+graph/chromatic_number	chromatic_number.cpp	2_Graph/ChromaticNumber.cpp	

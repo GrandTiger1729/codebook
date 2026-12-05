@@ -1,25 +1,21 @@
-vector<int> vG[N];
-int top, st[N];
-void insert(int u) {
-  if (top == -1) return st[++top] = u, void();
-  int p = LCA(st[top], u);
-  if (p == st[top]) return st[++top] = u, void();
-  while (top >= 1 && dep[st[top - 1]] >= dep[p])
-    vG[st[top - 1]].pb(st[top]), --top;
-  if (st[top] != p)
-    vG[p].pb(st[top]), --top, st[++top] = p;
-  st[++top] = u;
-}
-void reset(int u) {
-  for (int i : vG[u]) reset(i);
-  vG[u].clear();
-}
-void solve(vector<int> &v) {
-  top = -1;
-  sort(v.begin(), v.end(),
+// needs dfn[], dep[], LCA(); vs may contain duplicates; ed:
+// {parent, child}, children before parents; root ed.back().F
+vector<pair<int, int>> virtual_tree(vector<int> vs) {
+  sort(vs.begin(), vs.end(),
     [&](int a, int b) { return dfn[a] < dfn[b]; });
-  for (int i : v) insert(i);
-  while (top > 0) vG[st[top - 1]].pb(st[top]), --top;
-  // do something
-  reset(st[0]);
+  vector<int> st; vector<pair<int, int>> ed;
+  auto pop = [&] {
+    ed.pb(st[st.size() - 2], st.back()), st.pop_back();
+  };
+  for (int u : vs) {
+    if (st.size()) {
+      int p = LCA(st.back(), u);
+      while (st.size() > 1 &&
+        dep[st[st.size() - 2]] >= dep[p]) pop();
+      if (st.back() != p) ed.pb(p, st.back()), st.back() = p;
+    }
+    if (st.empty() || st.back() != u) st.pb(u);
+  }
+  while (st.size() > 1) pop();
+  return ed;
 }

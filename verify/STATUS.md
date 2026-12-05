@@ -36,7 +36,7 @@
 | `2_Graph/2SAT.cpp` | `other/two_sat` **AC** 18 筆 · 0.317s/5s (6%) | 20 000 組 n ≤ 10 vs 2^n 窮舉（either / set_value / at_most_one，14 101 組可滿足），並驗 `ans` | 需要外部 `adj` | needs SCC; test by Lib-Checker Two SAT, local brute force (either/set_value/at_most_one) |
 | `2_Graph/EulerTrail.cpp` | `graph/eulerian_trail_directed` **AC** 27 筆 · 0.114s/5s (2%)<br>`graph/eulerian_trail_undirected` **AC** 27 筆 · 0.115s/5s (2%) | — | ✅ | 2026-11-17 加入（迭代版 Hierholzer；度數檢查與起點由呼叫端負責） |
 | `2_Graph/MinimumMeanCycle.cpp` | — 無對應題 | 20 200 組：n≤8 vs 枚舉簡單環，n ≤ 300、權重 ≤ 1e9 vs 恰 q 邊閉走最小值（**修 bug**：Karp 少算 k=n−1） | 需要外部 `N`；權重須為正 | test by TIOJ 1934 |
-| `2_Graph/Virtual_Tree.cpp` | — 無對應題 | 150 000 筆查詢 n≤40 vs 暴力（**修 bug**：`reset(st[0])`） | 需要外部 `N` | test by luogu P2495 |
+| `2_Graph/Virtual_Tree.cpp` | — 無對應題 | 150 000 筆查詢 n≤40 vs 暴力（含重複 key、邊的順序與根） | ✅ | test by local brute force (old stack version: luogu P2495) |
 | `2_Graph/Maximum_Clique_Dyn.cpp` | — 無對應題 | 6 000 組 n≤60，答案 + `sol[]` 驗證 | 需要外部 `N` | test by TIOJ 1978, CF 101221 I (World Finals' problem) |
 | `2_Graph/MinimumSteinerTree.cpp` | `graph/minimum_steiner_tree` **AC** 24 筆 · 0.114s/5s (2%) | 16 000 組多重圖 n ≤ 8、T ≤ 5 vs 枚舉點集 + Prim（8 047 組有 `vcst`、5 411 組 W=1e9、3 486 組不連通），並驗 `ans` 是連通所有 terminal 的樹 | 需要外部 `N`、`T`、`INF` | test by luogu P6192, Lib-Checker Minimum Steiner Tree, local brute force |
 | `2_Graph/Dominator_Tree.cpp` | `graph/dominatortree` **AC** 13 筆 · 0.115s/5s (2%) | — | 需要外部 `N` | test by CF 100513 L, Lib-Checker Dominator Tree |
@@ -360,6 +360,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-05
+- **Virtual Tree 改介面**（25 → 21 行）：舊版用全域 stack 建 `vG`，題目的程式要寫進 `solve()` 裡（`// do something`），之後還要 `reset`。改成 `virtual_tree(vs)` 回傳邊 `ed = {parent, child}`，演算法仍是單調 stack（每點一次 LCA、一次排序），沒有全域狀態、不需要外部 `N`；需要 `dfn[]`、`dep[]`、`LCA()`。邊的順序是子先於父（順著跑就是由下往上），根是 `ed.back().F`，`vs` 可以有重複。曾試過較短的「相鄰 LCA + 再排序」寫法（14 行，約 3k 次 LCA、兩次排序），n = 1e6、Σk = 2e6 實測：倍增 LCA 下最慢 3.04s vs stack 1.77s，樹剖 LCA 下 0.69s vs 0.47s，各種情況都慢 1.2–3 倍，所以留 stack 版。對拍改測回傳的邊（含重複點）、子先於父的順序與根；拿掉 `ed.pb(p, st.back())` 的變異會被抓到。新舊對比（n = 1e6、Σk = 2e6、去重的 key）：新版在 18 種情況都較快（倍增 LCA 為舊版的 0.37–0.97 倍時間，樹剖 0.26–0.74 倍），舊版 `vG` 的 `push_back` 與遞迴 `reset` 較慢；舊版在預設 8 MB stack 下深樹會因遞迴 `reset` 爆 stack，且 key 重複時會加自環 `vG[u] → u`、`reset` 無窮遞迴（路徑 1-2-3、key {3, 3, 1} 重現）。可測的 OJ：luogu P4103（n 1e6）、P2495、P3233，CF 613D。
 - **PolyUnion 縮短**（37 → 30 行）：`rat()` 拿掉，改成邊內 lambda `t(P) = dot(P - A, B - A) / abs2(B - A)`（共線同向時等價，註解 `P = A + t (B - A)`）；開頭註解改成「area of union; polygons ccw, simple」；`continue` 併進 `for` 的條件；兩個 `emplace_back` 併成一行 `pb`；clamp 改用 `0.`；計數迴圈把 `cnt` 的累加併進 `if`。對拍 20 000 組通過；把重疊邊的 ±1 對調的變異會被抓到。速度與舊版相同（100–400 個多邊形、座標到 1e9，面積完全一致）。仍 25 頁。
 
 ## 2026-11-26

@@ -40,7 +40,7 @@
 | `2_Graph/Maximum_Clique.cpp` | `graph/maximum_independent_set` **AC** 16 筆 · 0.004s/5s (0%) | 6 000 組 n≤60，答案 + `sol[]` 驗證 | 需要外部 `N` | driver 對補圖找最大團；舊版 test by TIOJ 1978, CF 101221 I (World Finals' problem) |
 | `2_Graph/MinimumSteinerTree.cpp` | `graph/minimum_steiner_tree` **AC** 24 筆 · 0.114s/5s (2%) | 16 000 組多重圖 n ≤ 8、T ≤ 5 vs 枚舉點集 + Prim（8 047 組有 `vcst`、5 411 組 W=1e9、3 486 組不連通），並驗 `ans` 是連通所有 terminal 的樹 | 需要外部 `N`、`T`、`INF` | test by luogu P6192, Lib-Checker Minimum Steiner Tree, local brute force |
 | `2_Graph/Dominator_Tree.cpp` | `graph/dominatortree` **AC** 13 筆 · 0.115s/5s (2%) | — | 需要外部 `N` | test by CF 100513 L, Lib-Checker Dominator Tree |
-| `2_Graph/Minimum_Arborescence_fast.cpp` | `graph/directedmst` **AC** 12 筆 · 0.122s/5s (2%) | 3 萬張 n ≤ 6 隨機多重圖 vs 暴力（16 933 張無解、5 117 張 n = 1）：有解 iff 回傳 n − 1 條邊，且是以 root 為根的樹、權重最小 | 需要外部 `min_heap` | test by luogu P4716, Lib-Checker Directed MST |
+| `2_Graph/Minimum_Arborescence_fast.cpp` | `graph/directedmst` **AC** 12 筆 · 0.065s/5s (1%) | 3 萬張 n ≤ 6 隨機多重圖 vs 暴力（16 933 張無解、5 117 張 n = 1）+ 2 萬張 n ≤ 40 多重圖 vs O(nm) Chu–Liu/Edmonds：有解 iff 回傳 n − 1 條邊，且是以 root 為根的樹、權重最小；6 個植入錯誤都抓得到 | 需要外部 `DSU`（`Union(x, y)` 要讓 x 當根） | test by luogu P4716, Lib-Checker Directed MST |
 | `2_Graph/ManhattanMST.cpp` | `geo/manhattanmst` **AC** 16 筆 · 0.314s/5s (6%) | 20 000 組 n ≤ 200（座標到 ±1e9、大量重點）+ Kruskal vs O(n²) Prim；每條邊權正確、至多 4n 條 | ✅ | 2026-11-17 加入（kactl 演算法；取代 `9_Else` 裡沒收錄、不能編譯的舊版） |
 | `2_Graph/BipolarOrientation.cpp` | — 無對應題 | 20 萬張隨機多重圖 n ≤ 60，其中 93 582 張加 (s, t) 後點雙連通：結果是排列、s 第一 t 最後、其他點前後都有鄰居 | ✅ | 2026-11-17 加入（ckiseki 的 linked-list st-numbering）, test by CF1916F |
 | `2_Graph/Vizing.cpp` | — 無對應題 | 4 000 組 n≤104，合法著色且 ≤Δ+1 色；另 4 000 組二分圖用 `bip = 1`，≤Δ 色 | ✅ | test by CF 101933 G |
@@ -53,7 +53,7 @@
 
 | 模版 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|
-| `3_Data_Structure/min_heap.cpp` | `graph/directedmst` **AC** 12 筆 · 0.122s/5s (2%) | leftist tree：3 000 組共 42.7 萬次 push/pop/join/add_lazy vs `multiset`，並檢查左偏性質 | ✅ | test by Lib-Checker Directed MST (through Minimum Arborescence) |
+| `3_Data_Structure/min_heap.cpp` | `graph/directedmst` **AC** 12 筆 · 0.122s/5s (2%) | leftist tree：3 000 組共 42.7 萬次 push/pop/join/add_lazy vs `multiset`，並檢查左偏性質 | ✅ | 已從 content.tex 註解掉：唯一用途 Minimum Arborescence 改用內建 leftist heap（2026-12-06） |
 | `3_Data_Structure/BIT_kth.cpp` | `data_structure/ordered_set` **AC** 37 筆 · 0.268s/10s (3%) | — | 需要外部 `N` | test by CSES 1076, Lib-Checker Ordered Set |
 | `3_Data_Structure/IntervalContainer.cpp`（不在書中） | — 無對應題 | — | ✅ | test by kactl stress test |
 | `3_Data_Structure/Heavy_light_Decomposition.cpp`（不在書中） | `tree/vertex_add_path_sum` **AC** 19 筆 · 0.468s/5s (9%) | — | 需要外部 `N` | test by CSES Path Queries II, Lib-Checker Vertex Add Path Sum |
@@ -372,6 +372,7 @@
 - **Z-value 改回傳 vector**（9 → 9 行）：`make_z(s)` 填全域 `z[SIZE]` 改成 `vector<int> Zalgo(s)`（`z[0] = 0`），不再需要外部 `SIZE`。MainLorentz 呼叫的 `Zalgo(s)` 原本書上沒有、只靠 driver 補上，現在由 Z-value 提供；兩個 driver 與 MainLorentz 對拍都改成直接 include `Z-value.cpp`。
 - **Manacher 改回傳 vector**（16 → 15 行）：全域 `z[SIZE]` 改成回傳 `z`（仿 ckiseki）：`z[i] - 1` 是以填充字串 `t = %s[0]%s[1]%...%` 的 `t[i]` 為中心的最長回文長度（`s[j]` 為 `i = 2j + 1`，`s[j]`、`s[j + 1]` 之間為 `i = 2j + 2`），取代原本 `z[2i + 1] / 2` 的「半徑」（`aba`、`abba` 都是 2）。不再需要外部 `SIZE`，也不再和 Z-value 的全域 `z` 撞名；字串可以含 `%`（填充字元只會和填充字元比較）。試過在函式內換成長度 2n − 1 的陣列：用 `pb` 慢約 4 ms，原地換又要處理空字串，所以直接回傳 `z`。新增本地對拍；拿掉 `r - i` 上限的變異會被抓到。
 - **新增 Planar Five Coloring**（50 行；紙本只留介面註解，演算法說明在這裡）：反覆刪除度數 ≤ 4 的點，或度數 5 且有兩個不相鄰、度數都 ≤ 11 的鄰居的點（刪掉後把這兩個鄰居合併，倒序著色時共用顏色），O(n)。平面圖必有這種點（放電法：度數 ≥ 12 的點分 1/2 給每個度數 5 的鄰居）；卡住就回傳 `{}`，代表不是平面圖。不需要平面嵌入。鄰接表用 lazy deletion：讀取時才清掉死點。比較過另外三版（n = 3·10⁵ 的隨機堆疊三角剖分，最佳 5 次）：Kempe chain 版 0.315s（最壞 O(n²)）、隊友的任意合併 + `set` 版 0.654s、限制度數 ≤ 11 但用 `set` 的版本 0.388s，這版 0.096s。「不會卡住」靠佇列不變量，單看最後有沒有卡住抓不到漏推（刪掉 `touch` 推鄰居那行仍通過），所以對拍另外直接檢查不變量。另有 OJ 題：QOJ 23650 Homework Of Xenia（2025 ICPC Moscow Regional，把平面圖嵌入 ℝ¹⁰ 使每條邊等長，核心是 5 著色），隊友提交 3601720 AC。
+- **Minimum Arborescence 內建 leftist heap，Mergeable Heap 移除**（dmst 45 行 + min_heap 40 行 → 54 行）：演算法不變，函式改名 `directedMST`。`min_heap` 只為這裡存在（`c0aca78`），所以把精簡的 leftist heap 收進模板，Mergeable Heap 從 content.tex 註解掉（檔案保留）。每條邊只推入一次，所以 heap 節點 i 就是邊 i：不需要 `push`/`top`/`empty`、不需要 info 欄位，`r[p] = h[p]` 直接是選中的邊。節點放在一個 `vector<Node>`（試過每欄位一個陣列：密集圖 n = 10³、m = 10⁶ 慢一倍，0.15s vs 0.07s，cache miss）。對 n = 2·10⁵、m = 10⁶：舊 0.15s、新 0.05s；n = 10³、m = 10⁶：舊 0.10s、新 0.08s；Library Checker 0.115s → 0.065s。其他簡化：開頭 7 行介面清單縮成一行，註明唯一隱含要求 `Union(x, y)` 讓 x 當根；縮環改成 ckiseki 的 `for (int q = pc++; p != q; p = src(r[p]))`；`v[root] = n` 省去還原時的 `i == root` 判斷；`src(i) = dsu.boss(e[i].s)`（不叫 `S`：會和 `#define S second` 撞）。選中的入邊陣列 `r` 改名 `in`（避免和 heap 節點的右子 `r` 混淆）；判空一律寫 `< 0`／`>= 0`，不混用 `~x`。試過用內建 path halving 陣列取代 DSU，可讀性較差，撤回。對拍新增 2 萬張 n ≤ 40 多重圖對 O(nm) Chu–Liu/Edmonds。注意：`directedMST` 裡 pop 前的 pushdown 其實多餘（剩下的整堆差同一個常數，縮環時 `add(h[p], -top)` 會抵消），但 struct 的 `pop` 保留它，維持獨立正確。
 
 ## 2026-11-26
 - **Bipartite Matching `cover()`**：試過改用最後一次 `bfs()` 的 `dis`（−7 行，測試都過），撤回：會依賴 `bfs()` 的內部行為。記在 `docs/SPACE.md`。

@@ -1,39 +1,21 @@
-struct BronKerbosch { // 1-base
-  // time ~ answer (~7e7/s); worst 3^(n/3): n = 48 in 0.6s
-  int n, a[N], g[N][N];
-  int cnt, all[N][N], some[N][N], none[N][N];
-  void init(int _n) {
-    n = _n;
-    FOR (i, 1, n) FOR (j, 1, n) g[i][j] = 0;
-  }
-  void add_edge(int u, int v) {
-    g[u][v] = g[v][u] = 1;
-  }
-  void dfs(int d, int an, int sn, int nn) {
-    if (sn == 0 && nn == 0) ++cnt;
-    int u = 0, best = -1;
-    FOR (k, 0, sn + nn - 1) {
-      int w = k < sn ? some[d][k] : none[d][k - sn], c = 0;
-      FOR (j, 0, sn - 1) c += g[w][some[d][j]];
-      if (c > best) best = c, u = w;
-    }
-    FOR (i, 0, sn - 1) {
-      int v = some[d][i];
-      if (g[u][v]) continue;
-      int tsn = 0, tnn = 0;
-      copy_n(all[d], an, all[d + 1]);
-      all[d + 1][an] = v;
-      FOR (j, 0, sn - 1) if (g[v][some[d][j]])
-        some[d + 1][tsn++] = some[d][j];
-      FOR (j, 0, nn - 1) if (g[v][none[d][j]])
-        none[d + 1][tnn++] = none[d][j];
-      dfs(d + 1, an + 1, tsn, tnn);
-      some[d][i] = 0, none[d][nn++] = v;
-    }
+struct BronKerbosch { // 1-base, n < N; popcnt pragma
+  // time ~ answer, worst 3^(n/3); N % 64 == 0 is fastest
+  int n, cnt; bitset<N> g[N];
+  BronKerbosch(int n) : n(n) {}
+  void add_edge(int u, int v) { g[u][v] = g[v][u] = 1; }
+  void dfs(bitset<N> P, bitset<N> X) {
+    if (P.none()) { cnt += X.none(); return; }
+    int u = 0, best = -1; auto R = P | X;
+    for (int w = R._Find_first(); w < N; w = R._Find_next(w))
+      if (int c = (P & g[w]).count(); c > best)
+        best = c, u = w;
+    auto C = P & ~g[u]; // pivot u: skip its neighbours
+    for (int v = C._Find_first(); v < N; v = C._Find_next(v))
+      dfs(P & g[v], X & g[v]), P[v] = 0, X[v] = 1;
   }
   int solve() {
-    iota(some[0], some[0] + n, 1);
-    cnt = 0, dfs(0, 0, n, 0);
+    bitset<N> P; FOR (i, 1, n) P[i] = 1;
+    cnt = 0, dfs(P, {});
     return cnt;
   }
 };

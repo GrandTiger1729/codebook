@@ -45,7 +45,7 @@
 | `2_Graph/BipolarOrientation.cpp` | — 無對應題 | 20 萬張隨機多重圖 n ≤ 60，其中 93 582 張加 (s, t) 後點雙連通：結果是排列、s 第一 t 最後、其他點前後都有鄰居 | ✅ | 2026-11-17 加入（ckiseki 的 linked-list st-numbering）, test by CF1916F |
 | `2_Graph/Vizing.cpp` | — 無對應題 | 4 000 組 n≤104，合法著色且 ≤Δ+1 色；另 4 000 組二分圖用 `bip = 1`，≤Δ 色 | ✅ | test by CF 101933 G |
 | `2_Graph/Minimum_Clique_Cover.cpp` | — 無對應題 | 3 000 組 n≤14 vs 子集 DP（**修 UB**：改 `unsigned`） | 需要外部 `N` | test by TIOJ 1472 |
-| `2_Graph/NumberofMaximalClique.cpp` | — 無對應題 | 4 000 組 n≤15 精確 + Moon–Moser n≤45 精確 | 需要外部 `N` | test by POJ 2989 |
+| `2_Graph/NumberofMaximalClique.cpp` | — 無對應題 | 4 000 組 n≤15 精確 + Moon–Moser n≤45 精確 | 需要外部 `N`（`N % 64 == 0` 最快）；要 popcnt | test by local brute force (old version: POJ 2989) |
 | `2_Graph/C3C4.cpp` | `graph/enumerate_triangles` **AC** 17 筆 · 0.164s/5s (3%) | 30 000 張隨機圖 vs 暴力（247 994 個三角形各回報恰一次、973 727 個四環）+ 星狀圖加團 n=2·10⁵ 的複雜度檢查 | 需要外部 `N`；先呼叫 `build(n)` | 2026-09-30 加入；`C3(n, f)` 對每個三角形呼叫 `f(a, b, c)`，`C4(n)` 回傳四環數 |
 
 ## Data Structure
@@ -362,6 +362,7 @@
 ## 2026-12-05
 - **Virtual Tree 改介面**（25 → 21 行）：舊版用全域 stack 建 `vG`，題目的程式要寫進 `solve()` 裡（`// do something`），之後還要 `reset`。改成 `virtual_tree(vs)` 回傳邊 `ed = {parent, child}`，演算法仍是單調 stack（每點一次 LCA、一次排序），沒有全域狀態、不需要外部 `N`；需要 `dfn[]`、`dep[]`、`LCA()`。邊的順序是子先於父（順著跑就是由下往上），根是 `ed.back().F`，`vs` 可以有重複。曾試過較短的「相鄰 LCA + 再排序」寫法（14 行，約 3k 次 LCA、兩次排序），n = 1e6、Σk = 2e6 實測：倍增 LCA 下最慢 3.04s vs stack 1.77s，樹剖 LCA 下 0.69s vs 0.47s，各種情況都慢 1.2–3 倍，所以留 stack 版。對拍改測回傳的邊（含重複點）、子先於父的順序與根；拿掉 `ed.pb(p, st.back())` 的變異會被抓到。新舊對比（n = 1e6、Σk = 2e6、去重的 key）：新版在 18 種情況都較快（倍增 LCA 為舊版的 0.37–0.97 倍時間，樹剖 0.26–0.74 倍），舊版 `vG` 的 `push_back` 與遞迴 `reset` 較慢；舊版在預設 8 MB stack 下深樹會因遞迴 `reset` 爆 stack，且 key 重複時會加自環 `vG[u] → u`、`reset` 無窮遞迴（路徑 1-2-3、key {3, 3, 1} 重現）。可測的 OJ：luogu P4103（n 1e6）、P2495、P3233，CF 613D。
 - **PolyUnion 縮短**（37 → 30 行）：`rat()` 拿掉，改成邊內 lambda `t(P) = dot(P - A, B - A) / abs2(B - A)`（共線同向時等價，註解 `P = A + t (B - A)`）；開頭註解改成「area of union; polygons ccw, simple」；`continue` 併進 `for` 的條件；兩個 `emplace_back` 併成一行 `pb`；clamp 改用 `0.`；計數迴圈把 `cnt` 的累加併進 `if`。對拍 20 000 組通過；把重疊邊的 ±1 對調的變異會被抓到。速度與舊版相同（100–400 個多邊形、座標到 1e9，面積完全一致）。仍 25 頁。
+- **NumberofMaximalClique 改 bitset**（39 → 21 行）：同樣是 Tomita pivot 的 Bron–Kerbosch，`some`/`none` 陣列改成 `bitset<N> P, X`；`init` 改建構子 `BronKerbosch bk(n)`。遞迴呼叫數與舊版完全相同（Moon–Moser n=48 都是 64 570 081 次）。開 popcnt 時：Moon–Moser n=48 舊 0.85s → 新 0.25s（N = 64）／0.43s（N = 128）；隨機 n=80 p=0.9 舊 0.87s → 0.38s；n=100 p=0.75 舊 0.13s → 0.05s。注意兩點，寫進註解：沒開 popcnt 時 `count()` 變成 `__popcountdi2` 函式呼叫；`N` 不是 64 的倍數（如 130，3 個 word）時最壞情況變 0.97s，比舊版慢。試過「X 中有點與 P 全相鄰就剪枝」：呼叫數完全不變（pivot 已經會選到它，C 為空）；在父節點略過葉子只快約 5%，沒採用。舊註解「n = 48 約 0.6s」重現不出來（今天 -O2 0.83–0.87s、-O3 0.74s）。
 
 ## 2026-11-26
 - **Bipartite Matching `cover()`**：試過改用最後一次 `bfs()` 的 `dis`（−7 行，測試都過），撤回：會依賴 `bfs()` 的內部行為。記在 `docs/SPACE.md`。

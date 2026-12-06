@@ -1,32 +1,21 @@
-// Divides into multiple triangle, and sum up
-const double PI = acos(-1);
-double _area(pdd pa, pdd pb, double r) {
-  if (abs(pa) < abs(pb)) swap(pa, pb);
-  if (abs(pb) < eps) return 0;
-  double ar, h, theta;
-  double a = abs(pb), b = abs(pa), c = abs(pb - pa);
-  double k = fabs(cross(pa, pb)); // acos may give NaN
-  double B = atan2(k, dot(pb, pb - pa));
-  double C = atan2(k, dot(pa, pb));
-  if (a > r) {
-    ar = (C / 2) * r * r;
-    h = a * b * sin(C) / c;
-    if (h < r && B < PI / 2)
-      ar -= (acos(h / r) * r * r -
-        h * sqrt(r * r - h * h));
-  } else if (b > r) {
-    theta = PI - B - asin(sin(B) / r * a);
-    ar = .5 * a * r * sin(theta) +
-      (C - theta) / 2 * r * r;
-  } else ar = .5 * sin(C) * a * b;
-  return ar;
-}
-double area_poly_circle(const vector<pdd> poly,
-  const pdd &O, const double r) {
-  double ar = 0;
-  FOR (i, 0, SZ(poly) - 1)
-    ar += _area(poly[i] - O,
-            poly[(i + 1) % SZ(poly)] - O, r) *
-      ori(O, poly[i], poly[(i + 1) % SZ(poly)]);
-  return fabs(ar);
+// |simple polygon P cap circle(O, r)|, either orientation
+double polyCircleInter(const vector<pdd> &P, pdd O,
+  double r) {
+  auto arg = [](pdd p, pdd q)
+  { return atan2(cross(p, q), dot(p, q)); };
+  auto tri = [&](pdd p, pdd q) { // signed, O at origin
+    double r2 = r * r / 2; pdd d = q - p;
+    double a = dot(d, p) / abs2(d);
+    double det = a * a - (abs2(p) - r * r) / abs2(d);
+    if (det <= 0) return arg(p, q) * r2;
+    double s = max(0., -a - sqrt(det));
+    double t = min(1., -a + sqrt(det));
+    if (t < 0 || 1 <= s) return arg(p, q) * r2;
+    pdd u = p + d * s, v = p + d * t;
+    return arg(p, u) * r2 + cross(u, v) / 2 + arg(v, q) * r2;
+  };
+  double sum = 0;
+  FOR (i, 0, SZ(P) - 1)
+    sum += tri(P[i] - O, P[(i + 1) % SZ(P)] - O);
+  return fabs(sum);
 }

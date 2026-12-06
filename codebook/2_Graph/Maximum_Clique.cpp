@@ -22,7 +22,7 @@ struct MaxClique { // 0-base, n <= N, fast when n <= 150
       cur.pop_back(), P[v] = 0;
     }
   }
-  int solve() { // relabel: larger degree, smaller index
+  int solve() { // relabel by degree, largest first
     vector<int> id(n); iota(id.begin(), id.end(), 0);
     sort(id.begin(), id.end(), [&](int a, int b)
       { return G[a].count() > G[b].count(); });

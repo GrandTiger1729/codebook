@@ -1,22 +1,18 @@
-constexpr int MAXC = 10, MAXN = 1e5 + 10;
-struct DBSeq {
-  int C, N, K, L, buf[MAXC * MAXN]; // K <= C^N
-  void dfs(int *out, int t, int p, int &ptr) {
-    if (ptr >= L) return;
-    if (t > N) {
-      if (N % p) return;
-      for (int i = 1; i <= p && ptr < L; i++)
-        out[ptr++] = buf[i];
-    } else {
-      buf[t] = buf[t - p], dfs(out, t + 1, p, ptr);
-      FOR (j, buf[t - p] + 1, C - 1)
-        buf[t] = j, dfs(out, t + 1, t, ptr);
+// alphabet over [0, c); k distinct windows of length n
+// len n + k - 1; if k = c^n, first c^n form a cyclic seq
+vector<int> de_bruijn(int c, int n, int k) { // k <= c^n
+  vector<int> a(n + 1), res;
+  auto dfs = [&](auto self, int t, int p) -> void {
+    if ((int)res.size() >= n + k - 1) return;
+    if (t > n) {
+      if (n % p == 0) FOR (i, 1, p) res.pb(a[i]);
+      return;
     }
-  }
-  void solve(int _c, int _n, int _k, int *out) {
-    int p = 0;
-    C = _c, N = _n, K = _k, L = N + K - 1;
-    dfs(out, 1, 1, p);
-    if (p < L) fill(out + p, out + L, 0);
-  }
-} dbs;
+    a[t] = a[t - p], self(self, t + 1, p);
+    FOR (j, a[t - p] + 1, c - 1)
+      a[t] = j, self(self, t + 1, t);
+  };
+  dfs(dfs, 1, 1);
+  res.resize(n + k - 1);
+  return res;
+} // O(k + nc)

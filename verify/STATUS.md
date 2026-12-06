@@ -362,6 +362,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-06
+- **C3C4**：`template <class F>` 改成 `template <class Func>`（`F` 是巨集 `first`，原本因為兩處一致都被換掉才能編譯，但違反不用 `F`/`S`/`I` 當名字的規則）。對拍與 Library Checker Enumerate Triangles 重跑都過。
 - **Vizing**：新版重交 CF 101933 G（Game Scheduling，K_{n,…,n} 的邊著色，≤ (m−1)n + 1 輪）AC；送出前本地檢查全部 241 組合法輸入（每輪無重複選手、同隊不對戰、每對恰一次、輪數上限）。`test by` 註記改成新版。這題輸入都是完全多部圖，對模板只算健全性檢查，主要依據仍是對拍與 Library Checker。
 - **fac_no_p 改用區域 vector**（14 → 12 行）：全域 `prod[MAXP]` 每次呼叫都從頭重建，沒有跨呼叫重用，卻要使用者給 `MAXP` 且必須 `MAXP > p^k`（表填到 `prod[pk]`，`MAXP = p^k` 會越界一格）；改成 `vector<ll> prod(pk + 1, 1)`，不需要 `MAXP`。填表的 if/else 併成一行三元運算。「算什麼」的註解在最上面，複雜度在結尾。速度：每次呼叫約 1.3–4 ms（p^k ≈ 5e5–1e6）；三元運算對 p 的倍數也做一次 `% pk`，p = 2 時比 if/else 慢約 40%（1.5 → 2.0 ms），vector 本身與全域陣列差 ±15%，exLucas 每個質數冪只呼叫 3 次，可忽略。對拍拿掉 `MAXP` 後通過。
 - **FWT 改成 vector 介面**（28 → 27 行，**介面改變**）：`fwt(vector<int> &a, bool inv)`（長度取 `a.size()`，同 `ntt(a, inv)`），`vector<int> subset_convolution(const vector<int> &a, const vector<int> &b)` 回傳結果，|a| = |b| = 2^L。拿掉全域 `const int N = 18`（會和選手自己的 `N` 衝突，且 L 上限 18）與 `f/g/h/ct` 全域陣列，改成區域 `vector f(L + 1, vector<int>(n))`，`ct` 改 `__builtin_popcount`；「需要 OR 版 fwt」寫在 `subset_convolution` 參數行的註解（原本是呼叫行尾的 `// OR`，容易和三選一的那行混淆），c 的定義以集合寫法放在 `return c;` 後（`c[S] = sum_{T subset S} a[T] * b[S \ T]`；書的字型沒有 ⊆，會印成方框）。速度相同（mod 998244353，L = 16/18/20：0.058/0.289/1.386s → 0.056/0.277/1.366s，單次呼叫也在雜訊內）；巢狀 vector 不慢，因為內層迴圈沿同一列走，每次呼叫只配置 3(L + 1) 次。對拍改成 vector 介面，檢查項目不變，通過。

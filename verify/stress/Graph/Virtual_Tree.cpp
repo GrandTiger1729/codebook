@@ -35,27 +35,20 @@ int main() {
       vector<pair<int, int>> want;
       for (int x : S) for (int y = par[x] >= 0 ? par[x] : -1; y >= 0; y = par[y])
         if (S.count(y)) { want.pb(y, x); break; }
-      // replay solve() up to "do something" to read the virtual tree
-      vector<int> w = v;
-      top = -1;
-      sort(w.begin(), w.end(), [&](int a, int b) { return dfn[a] < dfn[b]; });
-      for (int i : w) insert(i);
-      while (top > 0) vG[st[top - 1]].pb(st[top]), --top;
-      vector<pair<int, int>> got;
-      FOR (x, 0, n - 1) for (int y : vG[x]) got.pb(x, y);
+      if (rnd(0, 1)) v.pb(v[rnd(0, (int)v.size() - 1)]); // repeated key
+      auto e = virtual_tree(v);
+      vector<pair<int, int>> got = e;
       sort(want.begin(), want.end()), sort(got.begin(), got.end());
       assert(got == want);
-      FOR (x, 0, n - 1) vG[x].clear();
-      // the real solve(): afterwards vG must be clean for the next query
-      vector<int> v2 = v;
-      solve(v2);
-      FOR (x, 0, n - 1) if (!vG[x].empty()) {
-        printf("vG[%d] not cleared (root in set: %d, keys:", x, (int)S.count(0));
-        for (int k : v) printf(" %d", k);
-        printf(")\n"), fflush(stdout), assert(0);
-      }
+      // order: children before parents (forward = bottom-up); root e.back().F
+      if (e.size()) {
+        int r = e.back().F;
+        for (auto [p, c] : e) assert(c != r && isAnc(r, c));
+        vector<int> done(n, 0);
+        for (auto [p, c] : e) assert(!done[p]), done[c] = 1;
+      } else assert(S.size() == 1);
       cases++;
     }
   }
-  printf("%d queries, n<=40, with and without root in key set\n", cases);
+  printf("%d queries, n<=40, with and without root in key set, repeated keys\n", cases);
 }

@@ -36,7 +36,7 @@
 | `6_Math/Pollard_Rho.cpp` | `prime(n)` —— `Miller_Rabin.cpp` 匯出的是 `Miller_Rabin(a, n)`，那七個 base 只寫在註解裡，**沒有人把它們串成 `prime()`**，所以 Pollard Rho 直接編不過 | 五行的 wrapper（見下），或把 Pollard Rho 改成自己跑 base 迴圈 |
 | ~~NTT 的 `mpow`~~ ✅ | ~~宣告了但從未定義~~ | 主線現在是 `NTT_stdabs.cpp`，檔首的 header 就帶了 `mod`/`G`/`N`/`SZ`/`ALL`/`add`/`sub`/`mul`/`Pow`/`fac`/`facp`，整個檔自足，三個 driver 各自那六行的 out-of-class 定義全部刪掉 |
 | `8_Geometry/Convex_hull.cpp`, `8_Geometry/Polar_Angle_Sort.cpp` | **整數版** `ori`/`sign`/`cross`/`abs2` —— 兩者都吃 `pll`，但收錄的 `8_Geometry/Default_code.cpp` 只有 `pdd` 版 | 書裡就有 `8_Geometry/Default_code_int.cpp`，只是**沒收進 content.tex**。新加的 `ClosestPair.cpp` 也吃 `pll` |
-| `5_String/MainLorentz.cpp` | 回傳 vector 的 `Zalgo(s)`；`5_String/Z-value.cpp` 是填全域陣列，介面對不上 | 讓 `Z-value.cpp` 回傳 vector，或在 MainLorentz 裡包一層 |
+| ~~`5_String/MainLorentz.cpp`~~ ✅ | ~~回傳 vector 的 `Zalgo(s)`；`5_String/Z-value.cpp` 是填全域陣列，介面對不上~~ | `Z-value.cpp` 改成回傳 vector 的 `Zalgo(s)`，MainLorentz 直接呼叫 |
 | `2_Graph/Minimum_Arborescence_fast.cpp` | `DSU` | `3_Data_Structure/DSU.cpp` 在 repo 裡但沒收錄 —— 你說背得起來，所以不補。**`min_heap` 已經收進 content.tex 了**（第 35 行） |
 | `4_Flow_Matching/Gomory_Hu_tree.cpp` | `MaxFlow` | `4_Flow_Matching/Dinic.cpp` 有，但 content.tex 第 49 行**被註解掉了** |
 | ~~`6_Math/Linear_Equations.cpp`~~ ✅ | ~~需要 `fraction`~~ | 改成 `template <typename T>`（只要 `+ - * /` 和 `== T()`），不再綁任何特定型別。`system_of_linear_equations` AC 27 筆；`Fraction.cpp` 補了 `operator==`，有理數那條路仍然可走 |

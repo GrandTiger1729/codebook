@@ -22,13 +22,7 @@ int main() {
     int n; cin >> n;
     vector<pll> d(n);
     for (auto &[x, y] : d) cin >> x >> y;
-    sort(ALL(d)); d.erase(unique(ALL(d)), d.end());
-    if (d.size() <= 2u) {
-      cout << d.size() << '\n';
-      for (auto [x, y] : d) cout << x << ' ' << y << '\n';
-      continue;
-    }
-    hull(d);
+    d = hull(d);
     cout << d.size() << '\n';
     for (auto [x, y] : d) cout << x << ' ' << y << '\n';
   }

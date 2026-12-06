@@ -1,10 +1,15 @@
-void hull(vector<pll> &p) { // n=1 => p = {}
-  sort(p.begin(), p.end());
-  vector<pll> h(1, p[0]);
-  for (int ct = 0; ct < 2; ct++, reverse(ALL(p)))
-    for (int i = 1, t = SZ(h); i < SZ(p); h.pb(p[i++]))
-      while (SZ(h) > t &&
-        ori(h[SZ(h) - 2], h.back(), p[i]) <= 0)
-        h.pop_back();
-  h.pop_back(), h.swap(p);
+vector<pll> hull(vector<pll> p) { // strict CCW, p[0] min
+  sort(ALL(p)), p.erase(unique(ALL(p)), p.end());
+  if (SZ(p) <= 1) return p;
+  vector<pll> h(2 * SZ(p));
+  int s = 0;
+  FOR (k, 0, 1) {
+    int t = s + 2;
+    for (pll q : p) {
+      while (s >= t && ori(h[s - 2], h[s - 1], q) <= 0) s--;
+      h[s++] = q;
+    }
+    s--, reverse(ALL(p));
+  }
+  return {h.begin(), h.begin() + s};
 }

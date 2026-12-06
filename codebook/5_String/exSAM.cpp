@@ -1,57 +1,54 @@
-struct exSAM {
-  int len[N * 2], link[N * 2]; // maxlength, suflink
-  int next[N * 2][CNUM], tot; // [0, tot), root = 0
-  int lenSorted[N * 2]; // topo. order
-  int cnt[N * 2]; // occurence
-  int newnode() {
-    fill_n(next[tot], CNUM, 0);
-    len[tot] = cnt[tot] = link[tot] = 0;
-    return tot++;
+struct exSAM { // root = 1, link[root] = 0
+  // v holds the substrings of length (len[link[v]], len[v]]
+  int next[N * 2][C], link[N * 2], len[N * 2], tot;
+  int cnt[N * 2]; // occurrences, after count()
+  int ord[N * 2]; // sorted by len, after count()
+  void reset() { tot = 0, newnode(0); }
+  exSAM() { reset(); }
+  int newnode(int l) {
+    fill_n(next[++tot], C, 0);
+    len[tot] = l, link[tot] = cnt[tot] = 0;
+    return tot;
   }
-  void init() { tot = 0, newnode(), link[0] = -1; }
-  int insertSAM(int last, int c) {
-    int cur = next[last][c];
-    len[cur] = len[last] + 1;
-    int p = link[last];
-    while (p != -1 && !next[p][c])
-      next[p][c] = cur, p = link[p];
-    if (p == -1) return link[cur] = 0, cur;
+  int split(int p, int c) {
     int q = next[p][c];
-    if (len[p] + 1 == len[q]) return link[cur] = q, cur;
-    int clone = newnode();
-    FOR (i, 0, CNUM - 1)
-      next[clone][i] = len[next[q][i]] ? next[q][i] : 0;
-    len[clone] = len[p] + 1;
-    while (p != -1 && next[p][c] == q)
-      next[p][c] = clone, p = link[p];
-    link[link[cur] = clone] = link[q];
-    link[q] = clone;
+    if (len[q] == len[p] + 1) return q;
+    int clone = newnode(len[p] + 1);
+    copy_n(next[q], C, next[clone]);
+    link[clone] = link[q], link[q] = clone;
+    for (; p && next[p][c] == q; p = link[p])
+      next[p][c] = clone;
+    return clone;
+  }
+  // trie input: in BFS order, sam[v] = extend(sam[par], c)
+  int extend(int p, int c) {
+    if (next[p][c]) return split(p, c);
+    int cur = newnode(len[p] + 1);
+    for (; p && !next[p][c]; p = link[p]) next[p][c] = cur;
+    link[cur] = p ? split(p, c) : 1;
     return cur;
   }
   void insert(const string &s) {
-    int cur = 0;
-    for (auto ch : s) {
-      int &nxt = next[cur][int(ch - 'a')];
-      if (!nxt) nxt = newnode();
-      cnt[cur = nxt] += 1;
-    }
+    int last = 1;
+    for (char c : s) ++cnt[last = extend(last, c - 'a')];
   }
-  void build() {
-    queue<int> q;
-    q.push(0);
-    while (!q.empty()) {
-      int cur = q.front();
-      q.pop();
-      FOR (i, 0, CNUM - 1)
-        if (next[cur][i]) q.push(insertSAM(cur, i));
-    }
-    vector<int> lc(tot);
-    FOR (i, 1, tot - 1) ++lc[len[i]];
-    partial_sum(lc.begin(), lc.end(), lc.begin());
-    FOR (i, 1, tot - 1) lenSorted[--lc[len[i]]] = i;
+  void count() {
+    vector<int> b(tot + 1);
+    FOR (i, 1, tot) ++b[len[i]];
+    partial_sum(b.begin(), b.end(), b.begin());
+    FOR (i, 1, tot) ord[--b[len[i]]] = i;
+    for (int i = tot - 1; i; i--)
+      cnt[link[ord[i]]] += cnt[ord[i]];
   }
-  void solve() {
-    for (int i = tot - 2; i >= 0; i--)
-      cnt[link[lenSorted[i]]] += cnt[lenSorted[i]];
+  // longest substr of t that occurs in some inserted string
+  int lcs(const string &t) {
+    int v = 1, l = 0, ans = 0;
+    for (char ch : t) {
+      int c = ch - 'a';
+      while (v > 1 && !next[v][c]) v = link[v], l = len[v];
+      if (next[v][c]) v = next[v][c], l++;
+      ans = max(ans, l);
+    }
+    return ans;
   }
 };

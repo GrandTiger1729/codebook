@@ -17,13 +17,14 @@ namespace XOR {
 #include "fwt_XOR.h"
 }
 
-int A[1 << 6], B[1 << 6], C[1 << 6], W[1 << 6];
+vector<int> A, B, C, W;
 int op(int k, int i, int j) { return k == 0 ? i | j : k == 1 ? i & j : i ^ j; }
-void transform(int k, int *a, int n, bool inv) {
-  if (k == 0) OR::fwt(a, n, inv);
-  else if (k == 1) AND::fwt(a, n, inv);
+void transform(int k, vector<int> &a, bool inv) {
+  int n = a.size();
+  if (k == 0) OR::fwt(a, inv);
+  else if (k == 1) AND::fwt(a, inv);
   else {
-    XOR::fwt(a, n, inv);
+    XOR::fwt(a, inv);
     if (inv) { int in = pw(n, MOD - 2); FOR (i, 0, n - 1) a[i] = mul(a[i], in); }
   }
 }
@@ -31,10 +32,12 @@ int main() {
   int cases = 0;
   FOR (it, 1, 3000) {
     int L = rnd(0, 6), n = 1 << L;
+    A.assign(n, 0), B.assign(n, 0);
     int V = it % 3 == 0 ? 3 : MOD - 1;
     FOR (i, 0, n - 1) A[i] = rnd(0, V), B[i] = rnd(0, V);
     // subset convolution (OR copy) vs naive
-    OR::subset_convolution(A, B, C, L);
+    C = OR::subset_convolution(A, B);
+    assert((int)C.size() == n);
     FOR (k, 0, n - 1) {
       ll w = 0;
       FOR (i, 0, n - 1) FOR (j, 0, n - 1)
@@ -43,8 +46,8 @@ int main() {
     }
     // each copy: closed form of the forward transform, inverse round trip, convolution theorem
     FOR (k, 0, 2) {
-      FOR (i, 0, n - 1) W[i] = A[i];
-      transform(k, W, n, 0);
+      W = A;
+      transform(k, W, 0);
       FOR (S, 0, n - 1) {
         ll s = 0;
         FOR (T, 0, n - 1) {
@@ -54,26 +57,25 @@ int main() {
         }
         assert(W[S] == s % MOD);
       }
-      static int X[1 << 6], Y[1 << 6];
-      FOR (i, 0, n - 1) X[i] = A[i], Y[i] = B[i];
-      transform(k, X, n, 0), transform(k, Y, n, 0);
+      vector<int> X = A, Y = B;
+      transform(k, X, 0), transform(k, Y, 0);
       FOR (i, 0, n - 1) X[i] = mul(X[i], Y[i]);
-      transform(k, X, n, 1);
+      transform(k, X, 1);
       FOR (t, 0, n - 1) {
         ll w = 0;
         FOR (i, 0, n - 1) FOR (j, 0, n - 1) if (op(k, i, j) == t) w = (w + (ll)A[i] * B[j]) % MOD;
         assert(X[t] == w);
       }
-      transform(k, W, n, 1);
+      transform(k, W, 1);
       FOR (i, 0, n - 1) assert(W[i] == A[i]);
     }
     cases++;
   }
   {
-    int L = OR::N, n = 1 << L;
-    static int a[1 << 18], b[1 << 18], c[1 << 18];
+    int L = 18, n = 1 << L;
+    vector<int> a(n), b(n);
     FOR (i, 0, n - 1) a[i] = rnd(0, MOD - 1), b[i] = rnd(0, MOD - 1);
-    OR::subset_convolution(a, b, c, L);
+    auto c = OR::subset_convolution(a, b);
     FOR (t, 1, 20) {
       int k = rnd(0, n - 1);
       ll w = 0;

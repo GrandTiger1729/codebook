@@ -1,7 +1,7 @@
 // Minkowski(A, B) vs the hull of all pairwise sums of hull vertices (exact vector equality:
 // both strictly convex, CCW, starting at the lexicographically smallest point).
-// Precondition "|A|,|B| >= 3" is read as: hull(A), hull(B) have >= 3 points; the collinear
-// (hull size 2) case is probed separately and reported, not asserted.
+// Precondition: A, B non-empty. Degenerate inputs are asserted too: a single point, a repeated
+// point or a segment on either side. Point + point returns {s, s}, accepted as {s}.
 #include "prelude.h"
 #include "8_Geometry/Default_code_int.cpp"
 #include "stress.h"
@@ -13,7 +13,7 @@ typedef __int128 L;
 L cr(pll o, pll a, pll b) { return (L)(a.X - o.X) * (b.Y - o.Y) - (L)(a.Y - o.Y) * (b.X - o.X); }
 vector<pll> hull128(vector<pll> p) { // strictly convex, CCW, from the smallest point
   sort(ALL(p)), p.erase(unique(ALL(p)), p.end());
-  if (SZ(p) <= 1) return {};
+  if (SZ(p) <= 1) return p; // a single point
   vector<pll> h;
   FOR (s, 0, 1) {
     int st = SZ(h);
@@ -30,33 +30,32 @@ vector<pll> brute(const vector<pll> &A, const vector<pll> &B) {
   for (auto a : hull128(A)) for (auto b : hull128(B)) C.pb(a + b);
   return hull128(C);
 }
+bool same(const vector<pll> &got, const vector<pll> &want) {
+  if (SZ(want) == 1) return !got.empty() && count(ALL(got), want[0]) == SZ(got);
+  return got == want;
+}
 int main() {
-  int cases = 0, degOK = 0, degBad = 0;
+  int cases = 0, deg = 0;
   FOR (it, 1, 12000) {
     int R = it % 3 ? 4 : 1000;
     auto gen = [&](int n) {
       vector<pll> P(n);
       for (auto &x : P) x = pll(rnd(-R, R), rnd(-R, R));
       if (rnd(0, 9) == 0) { ll a = rnd(-2, 2), b = rnd(-3, 3); for (auto &x : P) x.Y = a * x.X + b; }
+      if (rnd(0, 19) == 0) P.assign(n, P[0]); // one repeated point
       return P;
     };
-    vector<pll> A = gen(rnd(3, it % 5 ? 8 : 30)), B = gen(rnd(3, it % 5 ? 8 : 30));
-    vector<pll> hA = A, hB = B;
-    hull(hA), hull(hB);
-    bool deg = SZ(hA) < 3 || SZ(hB) < 3;
-    vector<pll> want = brute(A, B);
-    if (deg) { // outside the documented contract: just record
-      (Minkowski(A, B) == want ? degOK : degBad)++;
-      continue;
-    }
-    assert(Minkowski(A, B) == want);
+    vector<pll> A = gen(rnd(1, it % 5 ? 8 : 30)), B = gen(rnd(1, it % 5 ? 8 : 30));
+    vector<pll> hA = hull128(A), hB = hull128(B);
+    deg += SZ(hA) < 3 || SZ(hB) < 3;
+    assert(same(Minkowski(A, B), brute(A, B)));
     cases++;
   }
-  // Contest size: |coord| <= 7.5e8 (the template's limit: it calls hull() on the sums, whose
-  // ll cross needs |sum coord| <= ~1.5e9). Up to 1e5 input points, hulls up to ~300 vertices.
-  const ll M = 750000000;
+  // Contest size: |coord| <= 1e9 (the template's limit: ll cross of two edges, one from each
+  // hull, each up to 2e9 long). Up to 1e5 input points, hulls up to ~300 vertices.
+  const ll M = 1000000000;
   int big = 0, maxOut = 0;
-  { // worst case for hull(C): squares at the corners, sums span [-2M, 2M]^2
+  { // longest edges: squares at the corners, sums span [-2M, 2M]^2
     vector<pll> A = {{-M, -M}, {M, -M}, {M, M}, {-M, M}}, B = {{0, -M}, {M, 0}, {0, M}, {-M, 0}};
     assert(Minkowski(A, A) == brute(A, A) && Minkowski(A, B) == brute(A, B)), big++;
   }
@@ -79,6 +78,6 @@ int main() {
     assert(Minkowski(A, B) == want);
     maxOut = max(maxOut, SZ(want)), big++;
   }
-  printf("Minkowski_Sum: %d small + %d |coord|<=7.5e8 cases OK (largest sum %d vertices; collinear input, not asserted: %d match, %d differ)\n",
-         cases, big, maxOut, degOK, degBad);
+  printf("Minkowski_Sum: %d small (%d with a point or segment hull) + %d |coord|<=1e9 cases OK (largest sum %d vertices)\n",
+         cases, deg, big, maxOut);
 }

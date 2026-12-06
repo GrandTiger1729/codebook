@@ -2,7 +2,7 @@
 #include "stress.h"
 const int N = 405, C = 3;
 #include "5_String/Aho-Corasick_Automaton.cpp"
-// cnt[] after build_fail() = how many patterns (with multiplicity) end at
+// cnt[] after build() = how many patterns (with multiplicity) end at
 // that node's string, so walking a text along to[] and summing cnt counts
 // every (pattern, position) occurrence. Compared with the naive count;
 // fail[] is compared with the longest proper suffix that is a trie node.
@@ -28,14 +28,14 @@ int main() {
       node[p] = v;
       FOR (l, 1, (int)p.size() - 1) node.emplace(p.substr(0, l), -1);
     }
-    ac.build_fail();
+    ac.build();
     // fill in the ids of the inner prefixes by walking the trie
     for (auto &[s, v] : node) {
       int now = 0;
       for (char c : s) now = ac.ch[now][c - 'a'], assert(now);
       assert(v == -1 || v == now), v = now;
     }
-    assert((int)node.size() == ac._id);
+    assert((int)node.size() == ac.tot);
     for (auto &[s, v] : node) {
       int want = 0;
       FOR (l, 1, (int)s.size() - 1)
@@ -52,7 +52,7 @@ int main() {
     assert(got == want);
     // count(): occurrences of every trie node's string, not only patterns
     vector<int> occ = ac.count(t);
-    assert((int)occ.size() == ac._id);
+    assert((int)occ.size() == ac.tot);
     for (auto &[s, v] : node) {
       int w = 0;
       if (s.empty()) w = occ[v]; // the root's entry is not meaningful

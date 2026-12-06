@@ -1,55 +1,43 @@
-#define SZ(a) ((int)a.size())
-namespace vizing { // 1-base, color of (u,v) in G[u][v]
-const int N = 105; // bip=1: bipartite, Delta colors suffice
-int C[N][N], G[N][N], X[N], vst[N], n;
-void init(int _n) { n = _n;
-  FOR (i, 0, n) FOR (j, 0, n) C[i][j] = G[i][j] = 0;
-}
-void solve(vector<pair<int, int>> &E, bool bip = 0) {
-  auto update = [&](int u)
-  { for (X[u] = 1; C[u][X[u]]; ++X[u]); };
-  auto color = [&](int u, int v, int c) {
-    int p = G[u][v];
-    G[u][v] = G[v][u] = c;
-    C[u][c] = v, C[v][c] = u;
-    C[u][p] = C[v][p] = 0;
-    if (p) X[u] = X[v] = p;
-    else update(u), update(v);
-    return p;
-  };
-  auto flip = [&](int u, int c1, int c2) {
-    int p = C[u][c1];
-    swap(C[u][c1], C[u][c2]);
-    if (p) G[u][p] = G[p][u] = c2;
-    if (!C[u][c1]) X[u] = c1;
-    if (!C[u][c2]) X[u] = c2;
-    return p;
-  };
-  fill_n(X + 1, n, 1);
-  FOR (t, 0, SZ(E) - 1) {
-    int u = E[t].F, v0 = E[t].S, v = v0, c0 = X[u],
-        c = c0, d;
-    vector<pair<int, int>> L;
-    fill_n(vst + 1, n, 0);
-    while (!G[u][v0]) {
-      L.emplace_back(v, d = X[v]);
-      if (!C[v][c])
-        for (int a = SZ(L) - 1; a >= 0; a--)
-          c = color(u, L[a].F, c);
-      else if (!C[u][d])
-        for (int a = SZ(L) - 1; a >= 0; a--)
-          color(u, L[a].F, L[a].S);
-      else if (bip || vst[d]) break;
-      else vst[d] = 1, v = C[u][d];
+// 0-base, simple graph; returns the colour of each edge in
+// [0, Delta]; bip = 1: bipartite (multi-edges ok), colours
+// in [0, Delta); O(nm) time, O(n * Delta) memory
+vector<int> vizing(int n, const vector<pair<int, int>> &E,
+  bool bip = 0) {
+  vector<int> deg(n + 1), mex(n), fan(n + 1), col(n + 1);
+  for (auto [u, v] : E) deg[u]++, deg[v]++;
+  int k = ranges::max(deg) + !bip; // number of colours
+  vector<vector<int>> adj(n, vector<int>(k, -1));
+  vector<int> loc(k);
+  for (auto [u, v] : E) { // adj[u][c]: u's neighbour by c
+    loc.assign(k, 0); // fan[i] gets col[i] on rotation
+    int c = mex[u], d, at = u, end = u, i = 0, m = 0;
+    fan[0] = v;
+    while (d = mex[v], !bip && !loc[d] && adj[u][d] >= 0)
+      v = adj[u][d], loc[d] = ++m, col[m] = d, fan[m] = v;
+    col[loc[d]] = c;
+    for (int cd = d; at >= 0; cd ^= c ^ d, at = adj[at][cd])
+      swap(adj[at][cd], adj[end = at][cd ^ c ^ d]); // c<->d
+    while (adj[fan[i]][d] >= 0) {
+      int l = fan[i], r = fan[++i], e = col[i];
+      adj[u][e] = l, adj[l][e] = u;
+      adj[r][e] = -1, mex[r] = e;
     }
-    if (!G[u][v0]) {
-      for (; v; v = flip(v, c, d), swap(c, d)) {}
-      if (int a; C[u][c0]) {
-        for (a = SZ(L) - 2; a >= 0 && L[a].S != c; a--) {}
-        for (; a >= 0; a--) color(u, L[a].F, L[a].S);
-      }
-      else --t;
+    adj[u][d] = fan[i], adj[fan[i]][d] = u;
+    for (int y : {fan[0], u, end})
+      for (int &z = mex[y], t = k; t-- && adj[y][z] >= 0; )
+        z = (z + 1) % k; // any free colour works
+  }
+  int m = E.size(); // pos[v]: list of colours of u-v edges
+  vector<int> ans(m), pos(n, -1), nx(k);
+  vector<vector<int>> out(n);
+  FOR (i, 0, m - 1) out[min(E[i].F, E[i].S)].pb(i);
+  FOR (u, 0, n - 1) {
+    FOR (c, 0, k - 1) if (int v = adj[u][c]; v > u)
+      nx[c] = pos[v], pos[v] = c;
+    for (int i : out[u]) {
+      int &p = pos[E[i].F ^ E[i].S ^ u];
+      ans[i] = p, p = nx[p];
     }
   }
+  return ans;
 }
-} // namespace vizing

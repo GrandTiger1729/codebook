@@ -15,7 +15,7 @@ int main() {
     if (it % 7 == 0) for (auto &q : p) q.Y = q.X; // collinear
     sort(ALL(p)), p.erase(unique(ALL(p)), p.end());
     if (SZ(p) < 2) continue;
-    hull(p);
+    p = hull(p);
     ll best = 0;
     for (auto a : p) for (auto b : p) best = max(best, abs2(a - b));
     auto [i, j] = farthest_pair(p);

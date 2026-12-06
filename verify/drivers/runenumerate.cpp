@@ -1,18 +1,6 @@
 #include "../prelude.h"
-const int kN = 200005;
-// main_lorentz calls Zalgo(s) returning a vector; the codebook's Z-value.cpp is
-// make_z() filling a global array instead, so the driver supplies this.
-vector<int> Zalgo(const string &s) {
-  int n = s.size();
-  vector<int> z(n);
-  z[0] = n;
-  for (int i = 1, l = 0, r = 0; i < n; i++) {
-    z[i] = max(0, min(r - i + 1, z[i - l]));
-    while (i + z[i] < n && s[i + z[i]] == s[z[i]]) z[i]++;
-    if (i + z[i] - 1 > r) l = i, r = i + z[i] - 1;
-  }
-  return z;
-}
+const int N = 200005;
+#include "../../codebook/5_String/Z-value.cpp"
 #include "../../codebook/5_String/MainLorentz.cpp"
 
 // mod 2^61-1 hash, to check that a candidate's period is minimal
@@ -38,7 +26,7 @@ int main() {
     H[i + 1] = add(mul(H[i], B), (u64)s[i]);
     PW[i + 1] = mul(PW[i], B);
   }
-  main_lorentz(s);
+  main_lorentz(s, 0, n);
 
   vector<array<int, 3>> runs;
   for (int t = 1; 2 * t <= n; t++) {

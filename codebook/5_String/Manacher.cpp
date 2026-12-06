@@ -1,16 +1,15 @@
-int z[SIZE]; // 0-base
-/* center i: radius z[i * 2 + 1] / 2
-   center i, i + 1: radius z[i * 2 + 2] / 2
-   both aba, abba have radius 2 */
-void Manacher(string tmp) {
-  string s = "%";
-  int l = 0, r = 0, n;
-  for (char c : tmp) s.push_back(c), s.push_back('%');
-  n = s.size();
-  FOR (i, 0, n - 1) {
-    z[i] = r > i ? min(z[2 * l - i], r - i) : 1;
-    while (i - z[i] >= 0 && i + z[i] < s.size()
-           && s[i + z[i]] == s[i - z[i]]) ++z[i];
-    if (z[i] + i > r) r = z[i] + i, l = i;
+// t = %s[0]%s[1]%...%; z[i] - 1 = length of the longest
+// palindrome centred at t[i] (s[j]: i = 2j + 1, between
+// s[j], s[j + 1]: i = 2j + 2)
+vector<int> Manacher(const string &s) {
+  string t = "%";
+  for (char c : s) t += c, t += '%';
+  int n = t.size(); vector<int> z(n);
+  for (int i = 0, l = 0, r = 0; i < n; i++) {
+    z[i] = i < r ? min(z[2 * l - i], r - i) : 1;
+    while (i - z[i] >= 0 && i + z[i] < n &&
+      t[i - z[i]] == t[i + z[i]]) z[i]++;
+    if (i + z[i] > r) l = i, r = i + z[i];
   }
+  return z;
 }

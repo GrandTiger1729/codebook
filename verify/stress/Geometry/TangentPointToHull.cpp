@@ -26,8 +26,7 @@ int main() {
     if (it % 10 == 0) for (auto &x : C) x.Y = R > 1000 ? -x.X : 3 * x.X - 2; // collinear -> hull of size 2
     if (it % 50 == 0) C.resize(1);
     pll c0 = C[0];
-    hull(C);
-    if (C.empty()) C = {c0}; // hull() of one point is empty
+    C = hull(C);
     int m = SZ(C);
     small += m < 3;
     rotate(C.begin(), C.begin() + rnd(0, m - 1), C.end());

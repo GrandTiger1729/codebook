@@ -74,7 +74,7 @@ In a DAG with sources $a_1, \ldots, a_n$ and sinks $b_1, \ldots, b_n$, let $e(a,
 
 \item Colouring
 \begin{itemize}
-  \item $\chi(G) \le k$ iff $\sum_{S \subseteq V} (-1)^{|V \setminus S|}\, I(S)^k \ne 0$ (compute mod a large prime), where $I(S)$ is the number of independent sets inside $S$ (with $\emptyset$): $I(S) = I(S \setminus \{v\}) + I(S \setminus N[v])$ for any $v \in S$. $O(2^n)$ for $I$, $O(2^n n)$ to test all $k$.
+  % \item $\chi(G) \le k$ iff $\sum_{S \subseteq V} (-1)^{|V \setminus S|}\, I(S)^k \ne 0$ (compute mod a large prime), where $I(S)$ is the number of independent sets inside $S$ (with $\emptyset$): $I(S) = I(S \setminus \{v\}) + I(S \setminus N[v])$ for any $v \in S$. $O(2^n)$ for $I$, $O(2^n n)$ to test all $k$.
   \item Chordal graphs (every cycle of length $\ge 4$ has a chord): maximum cardinality search (repeatedly visit the unvisited vertex with the most visited neighbours; ties broken arbitrarily) gives a reversed perfect elimination order; greedy colouring in visiting order is optimal, and $\chi = \omega$ = the largest number of visited neighbours at visit time $+ 1$.
 \end{itemize}
 

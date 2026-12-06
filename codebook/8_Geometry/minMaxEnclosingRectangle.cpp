@@ -1,10 +1,11 @@
 const double INF = 1e18;
-pdd solve(vector<pll> &dots) {
+pdd solve(vector<pll> dots) {
 #define diff(u, v) (dots[u] - dots[v])
 #define vec(v) (dots[v] - dots[i])
-  hull(dots); // dots := convex hull, CCW, no 3 collinear
-  double Max = 0, Min = INF;
+  dots = hull(dots); // strict CCW
   int n = SZ(dots);
+  if (n == 1) return pdd(0, 0);
+  double Max = 0, Min = INF;
   dots.pb(dots[0]);
   for (int i = 0, u = 1, r = 1, l = 1; i < n; i++) {
     pll nw = vec(i + 1);

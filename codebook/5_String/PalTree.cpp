@@ -7,8 +7,8 @@ struct palindromic_tree {
   vector<node> St; // roots 0 (len 0), 1 (len -1)
   vector<char> s;
   int last, n;
-  palindromic_tree() { clear(); }
-  void clear() {
+  palindromic_tree() { reset(); }
+  void reset() {
     St.clear(), s.clear(), last = 1, n = 0;
     St.pb(0), St.pb(-1);
     St[0].fail = 1, s.pb(-1);
@@ -32,7 +32,7 @@ struct palindromic_tree {
     last = St[cur].next[c], ++St[last].cnt;
   }
   int process(string t) { // min palindrome partition
-    clear();
+    reset();
     int m = t.size();
     vector<int> dp(m + 1, 1e9), g(m + 2); // dp[prefix len]
     dp[0] = 0;

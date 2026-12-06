@@ -1,16 +1,19 @@
-int fail[MAXN];
-vector<int> match(string A, string B) {
-  vector<int> ans;
-  fail[0] = -1, fail[1] = 0;
-  for (int i = 1, j = 0; i < (int)B.size();
-    fail[++i] = ++j) {
-    if (B[i] == B[j]) fail[i] = fail[j]; // optimize
-    while (j != -1 && B[i] != B[j]) j = fail[j];
+// fail[i]: border of s[0..i], its period is i + 1 - fail[i]
+vector<int> kmp(const auto &s) {
+  vector<int> fail(s.size());
+  for (int i = 1, k = 0; i < (int)s.size(); i++) {
+    while (k > 0 && s[i] != s[k]) k = fail[k - 1];
+    fail[i] = (k += (s[i] == s[k]));
   }
-  for (int i = 0, j = 0; i < (int)A.size(); i++) {
-    while (j != -1 && A[i] != B[j]) j = fail[j];
-    if (++j == (int)B.size())
-      ans.pb(i + 1 - j), j = fail[j];
+  return fail;
+}
+vector<int> match(const auto &A, const auto &B) {
+  vector<int> fail = kmp(B), ans;
+  for (int i = 0, k = 0; i < (int)A.size(); i++) {
+    while (k > 0 && A[i] != B[k]) k = fail[k - 1];
+    k += (A[i] == B[k]);
+    if (k == (int)B.size())
+      ans.pb(i + 1 - k), k = fail[k - 1];
   }
-  return ans;
+  return ans; // starts of B in A; B non-empty
 }

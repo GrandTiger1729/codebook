@@ -19,7 +19,7 @@ ld area(const vector<pll> &P, ld t) {
   return (b - a) * (f - e);
 }
 pair<ld, ld> brute(vector<pll> P) {
-  hull(P);
+  P = hull(P);
   int n = SZ(P);
   ld mn = 1e30, mx = 0, PI2 = acosl(-1) / 2;
   FOR (i, 0, n - 1) {
@@ -43,12 +43,14 @@ pair<ld, ld> brute(vector<pll> P) {
   return {mn, mx};
 }
 int main() {
-  int cases = 0;
+  int cases = 0, deg = 0;
   FOR (it, 1, 3000) {
-    int R = it % 3 ? 6 : 1000, n = rnd(3, it % 4 ? 10 : 40);
+    int R = it % 3 ? 6 : 1000, n = rnd(1, it % 4 ? 10 : 40);
     vector<pll> P(n);
     for (auto &x : P) x = pll(rnd(-R, R), rnd(-R, R));
-    { vector<pll> H = P; hull(H); if (SZ(H) < 3) continue; } // documented? see report
+    if (rnd(0, 9) == 0) { ll a = rnd(-2, 2); for (auto &x : P) x.Y = a * x.X; } // segment
+    if (rnd(0, 19) == 0) P.assign(n, P[0]); // one point
+    deg += SZ(hull(P)) < 3;
     shuffle(ALL(P), rng);
     auto [wmn, wmx] = brute(P);
     vector<pll> Q = P;
@@ -62,5 +64,5 @@ int main() {
     }
     cases++;
   }
-  printf("minMaxEnclosingRectangle: %d point sets OK\n", cases);
+  printf("minMaxEnclosingRectangle: %d point sets OK (%d with a point or segment hull)\n", cases, deg);
 }

@@ -3,14 +3,13 @@
 const int N = 130;
 #include "2_Graph/NumberofMaximalClique.cpp"
 
-BronKerbosch bk;
 int adj[N], n;
 int main() {
   int cases = 0;
   for (int it = 0; it < 4000; it++) {
     n = rnd(1, 15);
     int dens = rnd(0, 100);
-    bk.init(n);
+    BronKerbosch bk(n);
     FOR (i, 0, n - 1) adj[i] = 1 << i;
     FOR (i, 0, n - 1) FOR (j, i + 1, n - 1) if (rnd(0, 99) < dens)
       bk.add_edge(i + 1, j + 1), adj[i] |= 1 << j, adj[j] |= 1 << i;
@@ -33,7 +32,7 @@ int main() {
   // Moon-Moser graph K_{3,3,...} has 3^(n/3) maximal cliques (the worst case)
   for (int k = 1; k <= 15; k++) {
     n = 3 * k;
-    bk.init(n);
+    BronKerbosch bk(n);
     FOR (i, 1, n) FOR (j, i + 1, n) if ((i - 1) / 3 != (j - 1) / 3) bk.add_edge(i, j);
     int want = 1; FOR (i, 1, k) want *= 3;
     assert(bk.solve() == want);

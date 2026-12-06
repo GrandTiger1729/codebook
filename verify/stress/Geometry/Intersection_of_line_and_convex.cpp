@@ -49,7 +49,7 @@ int main() {
     int R = it % 3 ? 5 : 1000, n = rnd(3, it % 4 ? 10 : 60);
     vector<pll> C(n);
     for (auto &x : C) x = pll(rnd(-R, R), rnd(-R, R));
-    hull(C);
+    C = hull(C);
     if (SZ(C) < 3) continue;
     rotate(C.begin(), C.begin() + rnd(0, SZ(C) - 1), C.end());
     FOR (k, 1, 10) {

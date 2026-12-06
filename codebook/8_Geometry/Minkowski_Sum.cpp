@@ -1,13 +1,15 @@
 vector<pll> Minkowski(vector<pll> A, vector<pll> B) {
-  // hull(p): p := its convex hull, CCW, no 3 collinear
-  hull(A), hull(B); // neither hull may be degenerate
+  // strict CCW hull, p[0] lexical min
+  A = hull(A), B = hull(B); // A, B non-empty, |coord| <= 1e9
   int n = SZ(A), m = SZ(B);
-  vector<pll> C(1, A[0] + B[0]), s1, s2;
-  FOR (i, 0, n - 1) s1.pb(A[(i + 1) % n] - A[i]);
-  FOR (i, 0, m - 1) s2.pb(B[(i + 1) % m] - B[i]);
-  for (int i = 0, j = 0; i < n || j < m;)
-    if (j >= m || (i < n && cross(s1[i], s2[j]) >= 0))
-      C.pb(B[j % m] + A[i++]);
-    else C.pb(A[i % n] + B[j++]);
-  return hull(C), C; // needs input |coord| <= 7.5e8
+  vector<pll> C; // CCW, no 3 collinear
+  for (int i = 0, j = 0; i < n || j < m;) {
+    C.pb(A[i % n] + B[j % m]);
+    ll c = cross(A[(i + 1) % n] - A[i % n],
+                 B[(j + 1) % m] - B[j % m]);
+    bool di = j == m || (i < n && c >= 0); // take A's edge
+    bool dj = i == n || (j < m && c <= 0); // take B's edge
+    i += di, j += dj;
+  }
+  return C;
 }

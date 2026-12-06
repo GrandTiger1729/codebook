@@ -10,7 +10,7 @@ void build(int n) {
   FOR (i, 0, n - 1) rk[p[i]] = i;
 }
 // calls f(a, b, c) once for every triangle
-template <class F> void C3(int n, F f) {
+template <class Func> void C3(int n, Func f) {
   FOR (a, 0, n - 1) { // rk[a] > rk[b] > rk[c]
     for (int c : G[a]) vis[c] = 1;
     for (int b : G[a]) if (rk[b] < rk[a])

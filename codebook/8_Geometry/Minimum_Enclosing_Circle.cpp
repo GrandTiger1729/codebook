@@ -12,4 +12,4 @@ pdd Minimum_Enclosing_Circle(vector<pdd> p, double &r) {
     }
   }
   return c;
-} // expected O(n)
+} // expected O(n); |coord| <= 1e9: error ~1e-7

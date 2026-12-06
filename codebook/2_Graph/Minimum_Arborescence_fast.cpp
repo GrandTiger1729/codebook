@@ -33,7 +33,7 @@ vector<int> directedMST(
   vector<int> v(n * 2, -1), pa(n * 2, -1), in(n * 2);
   auto src = [&](int i) { return dsu.boss(e[i].s); };
   int pc = v[root] = n;
-  FOR (i, 0, n - 1) if (v[i] == -1)
+  FOR (i, 0, n - 1) if (v[i] < 0)
     for (int p = i; v[p] < 0 || v[p] == i; p = src(in[p])) {
       if (v[p] == i) // cycle: contract it into new node q
         for (int q = pc++; p != q; p = src(in[p]))

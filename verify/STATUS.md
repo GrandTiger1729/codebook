@@ -362,6 +362,8 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-06
+- **MinimumMeanCycle 註解**（20 → 23 行）：開頭註解改寫，`{p, q}` 為最小平均 p/q、gcd = 1、無環時 q = 0；權重可正可負；複雜度移到參數行。新增兩行「如何找出環」的提示：記錄每個 `d[k][v]` 的來源邊，從達到答案的 v（標 `// best v`）往回走 n 步，路徑上任一個環都是最佳（扣掉 μ 後無負環、該 n 步路徑是最短路，拿掉環不會更短，故環權重為 0）。DP 那行改成三行，不再把條件斷在中間。程式邏輯不變，對拍通過。完整可構造版本（另存 `par` 表）在 review 資料夾測過：20 200 組對拍、回傳的環都檢查過；稠密 n = 1000 約與原版同速，因題目少見只放提示。
+- **sanitize_fixer 加說明**（6 → 10 行）：註明用途（新版 Linux ASLR 熵較高時，舊版 ASan 會一直印 `AddressSanitizer:DEADLYSIGNAL`）與用法 `./fix ./a.out [args]`（`execv` 不查 PATH，要寫 `./`），以及同效果的 `setarch -R ./a.out`。`<bits/stdc++.h>` 改成 `<unistd.h>`。本地測過：參數照傳、ASLR 關閉（每次位址相同）。
 - **MinimumSteinerTree：Floyd 換成 Dijkstra**（63 → 51 行）：每個 mask 做完子集合併後，以所有 `dp[msk][j]` 為起點跑一次 Dijkstra（鄰接表 `g[N]`，邊 `(to, w, id)`），取代 Floyd 的 `dst`/`mid`/`eid` 三個 N×N 矩陣、`shortest_path()` 與 `path()`；鬆弛時直接記邊號 `eid[msk][i]`，`walk` 直接 push。介面不變（`init`、單向 `add_edge(u, v, w, id)`、`vcst`、`solve(ter)`、`ans`），`from` 的編碼不變（0 基底、`s > 0` 合併、`-j - 1` 從 j 來）。改名：`fr` → `from`；合併與 Dijkstra 都用 `if (ll v = …; v < d[i])` 的寫法。複雜度 O(V³ + V·3^T + V²·2^T)（舊註解漏了 Floyd 的 V³）→ O(V·3^T + 2^T (V + E) log(V + E))。速度：LC（n ≤ 100）0.092–0.105s → 0.111–0.115s；完全圖 n = 100、T = 12：105 → 154 ms；稀疏圖 n = 1000、m = 3000、T = 8：685 → 52 ms，T = 10：1306 → 239 ms；n = 2000、m = 6000、T = 8：7465 → 109 ms。對拍不用改，通過；Library Checker 24 筆 AC。
 - **C3C4**：`template <class F>` 改成 `template <class Func>`（`F` 是巨集 `first`，原本因為兩處一致都被換掉才能編譯，但違反不用 `F`/`S`/`I` 當名字的規則）。對拍與 Library Checker Enumerate Triangles 重跑都過。
 - **Vizing**：新版重交 CF 101933 G（Game Scheduling，K_{n,…,n} 的邊著色，≤ (m−1)n + 1 輪）AC；送出前本地檢查全部 241 組合法輸入（每輪無重複選手、同隊不對戰、每對恰一次、輪數上限）。`test by` 註記改成新版。這題輸入都是完全多部圖，對模板只算健全性檢查，主要依據仍是對拍與 Library Checker。

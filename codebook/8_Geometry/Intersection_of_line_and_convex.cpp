@@ -4,7 +4,7 @@ int TangentDir(vector<pll> &C, pll dir) {
   });
 }
 #define cmpL(i) sign(cross(C[i] - a, b - a))
-pii lineHull(pll a, pll b, vector<pll> &C) {
+pii lineHull(pll a, pll b, vector<pll> &C) { // SZ(C) >= 3
   int A = TangentDir(C, a - b);
   int B = TangentDir(C, b - a);
   int n = SZ(C);

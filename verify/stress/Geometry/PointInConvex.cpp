@@ -67,8 +67,7 @@ int main() {
     for (auto &x : P) x = pll(rnd(-R, R), rnd(-R, R));
     if (it % 7 == 0) for (auto &x : P) x.Y = x.X * 2 + 1; // all collinear -> hull of size 2
     vector<pll> C = P;
-    hull(C);
-    if (C.empty()) C = {P[0]}; // hull() drops a lone point; PointInConvex handles SZ==1
+    C = hull(C);
     if (it % 2) reverse(ALL(C));
     rotate(C.begin(), C.begin() + rnd(0, SZ(C) - 1), C.end());
     sz[min(SZ(C), 3)]++;
@@ -80,7 +79,7 @@ int main() {
   int bigCases = 0, maxHull = 0;
   FOR (it, 1, 60) {
     vector<pll> P = bigPoints(it), C = P;
-    hull(C);
+    C = hull(C);
     if (C.empty()) C = {P[0]};
     if (it % 2) reverse(ALL(C));
     rotate(C.begin(), C.begin() + rnd(0, SZ(C) - 1), C.end());

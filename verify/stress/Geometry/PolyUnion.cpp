@@ -67,7 +67,7 @@ vector<pll> genPoly(int type) {
   } else if (type == 2) { // convex hull
     int n = rnd(3, 8);
     FOR (i, 1, n) p.pb(g());
-    hull(p);
+    p = hull(p);
   } else { // star-shaped around a center, vertices sorted by exact angle
     pll c = g();
     int n = rnd(3, 8);

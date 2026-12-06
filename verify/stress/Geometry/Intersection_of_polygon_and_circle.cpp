@@ -55,6 +55,57 @@ vector<pdd> starPoly(vector<pdd> pts, bool dup) {
   stable_sort(ALL(pts), [&](pdd a, pdd b) { return atan2(a.Y - c.Y, a.X - c.X) < atan2(b.Y - c.Y, b.X - c.X); });
   return pts;
 }
+pdd rot(pdd p, double c, double s) { return pdd(p.X * c - p.Y * s, p.X * s + p.Y * c); }
+// Exact checks, no integration.
+// tiling: a square around the disk cut into k x k jittered quads (some split into two triangles,
+// some given a collinear, repeated or zero-area spike vertex); the pieces add up to pi r^2.
+// onO puts a grid node exactly on O; snap moves nodes near the circle onto it; mid allows
+// midpoints, only at small coordinates (a rounded midpoint far from 0 is off the edge).
+double tiling(pdd O, double r, int k, bool onO, bool snap, bool mid, int &cells) {
+  double R0 = r * rndd(1.01, 1.6), h = 2 * R0 / k;
+  vector<vector<pdd>> g(k + 1, vector<pdd>(k + 1));
+  FOR (i, 0, k) FOR (j, 0, k) { // moves < 0.43 h from the lattice, so every quad stays simple
+    pdd p(O.X - R0 + i * h, O.Y - R0 + j * h);
+    if (i != 0 && i != k) p.X += rndd(-0.2, 0.2) * h;
+    if (j != 0 && j != k) p.Y += rndd(-0.2, 0.2) * h;
+    double d = abs(p - O);
+    if (snap && i != 0 && i != k && j != 0 && j != k && fabs(d - r) < 0.15 * h && rnd(0, 1))
+      p = O + (p - O) * (r / d);
+    g[i][j] = p;
+  }
+  if (onO && k % 2 == 0) g[k / 2][k / 2] = O;
+  vector<vector<pdd>> pieces;
+  FOR (i, 0, k - 1) FOR (j, 0, k - 1) {
+    vector<pdd> q = {g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]};
+    int a = rnd(0, 1); // diagonal q[a] - q[a + 2]
+    pdd x = q[a], y = q[a + 1], z = q[a + 2], w = q[(a + 3) % 4];
+    if (rnd(0, 2) == 0 && cross(y - x, z - x) > 0 && cross(z - x, w - x) > 0)
+      pieces.pb(vector<pdd>{x, y, z}), pieces.pb(vector<pdd>{x, z, w});
+    else pieces.pb(q);
+  }
+  double sum = 0;
+  for (auto &P : pieces) {
+    int t = rnd(0, 5), e = rnd(0, SZ(P) - 1);
+    pdd a = P[e], b = P[(e + 1) % SZ(P)];
+    if (t == 0 && mid) P.insert(P.begin() + e + 1, (a + b) / 2); // collinear vertex
+    if (t == 1) P.insert(P.begin() + e + 1, a); // repeated vertex
+    if (t == 2) { // spike out and back: zero area
+      pdd v(rndd(-h, h), rndd(-h, h));
+      P.insert(P.begin() + e + 1, {a + v, a});
+    }
+    rotate(P.begin(), P.begin() + rnd(0, SZ(P) - 1), P.end());
+    if (rnd(0, 1)) reverse(ALL(P));
+    sum += polyCircleInter(P, O, r), cells++;
+  }
+  return sum;
+}
+// |disk(0, r) cap {y <= h}|; written without acos(h / r) and r * r - h * h, which lose
+// all precision near h = r
+double capArea(double r, double h) {
+  long double R = r, H = max(-r, min(r, h)), d = R - H;
+  long double th = 2 * asinl(sqrtl(d / (2 * R))); // = acos(h / r)
+  return PI_ * r * r - (double)(R * R * th - H * sqrtl(d * (R + H)));
+}
 int main() {
   int cnt = 0; double worst = 0;
   FOR (it, 1, 6000) {
@@ -82,6 +133,26 @@ int main() {
       for (pdd p : poly) printf(" (%g,%g)", p.X, p.Y);
       puts(""); fflush(stdout); assert(0);
     }
+    // invariants: move everything, rotate about O, other start vertex and reversal, scale by 2^e
+    double tol = 1e-9 * max(1.0, r * r);
+    auto same = [&](const vector<pdd> &Q, pdd O2, double r2, double want2, const char *what) {
+      double g2 = polyCircleInter(Q, O2, r2);
+      if (!(fabs(g2 - want2) < tol * max(1.0, want2 / max(got, 1e-300))))
+        printf("invariant (%s) got=%.15g want=%.15g\n", what, g2, want2), fflush(stdout), assert(0);
+    };
+    {
+      pdd t(rndd(-100, 100), rndd(-100, 100)); vector<pdd> Q = poly;
+      for (auto &p : Q) p = p + t;
+      same(Q, O + t, r, got, "translate");
+      double th = rndd(0, 2 * PI_), c = cos(th), sn = sin(th);
+      Q = poly; for (auto &p : Q) p = O + rot(p - O, c, sn);
+      same(Q, O, r, got, "rotate");
+      Q = poly; rotate(Q.begin(), Q.begin() + rnd(0, SZ(Q) - 1), Q.end()); reverse(ALL(Q));
+      same(Q, O, r, got, "start/reverse");
+      double k = ldexp(1.0, rnd(-3, 3)); Q = poly;
+      for (auto &p : Q) p = p * k;
+      same(Q, O * k, r * k, got * k * k, "scale");
+    }
   }
   // big coordinates: error relative to r^2
   FOR (it, 1, 300) {
@@ -95,5 +166,41 @@ int main() {
       printf("big mismatch got=%.3f want=%.3f\n", got, want); fflush(stdout); assert(0);
     }
   }
-  printf("polyCircleInter: %d cases OK vs numeric integration, max err %.2e\n", cnt, worst);
+  // tiling must add up to pi r^2: ordinary, |coord| <= 1e9, tiny r next to 1e6
+  int tilings = 0, cells = 0;
+  FOR (it, 1, 3000) {
+    int mode = it % 3; pdd O; double r;
+    if (mode == 0) O = pdd(rndd(-10, 10), rndd(-10, 10)), r = rndd(0.5, 10);
+    if (mode == 1) O = pdd(rnd(-1e9, 1e9), rnd(-1e9, 1e9)), r = rnd(1, 1e9);
+    if (mode == 2) O = pdd(rndd(-1e6, 1e6), rndd(-1e6, 1e6)), r = rndd(1, 10) * 1e-6;
+    int k = rnd(1, 8);
+    double got = tiling(O, r, k, rnd(0, 1), rnd(0, 1), mode == 0, cells), want = PI_ * r * r;
+    tilings++;
+    if (!(fabs(got - want) < 1e-9 * r * r)) {
+      printf("tiling mode=%d k=%d r=%.17g O=(%.17g,%.17g) got=%.17g want=%.17g\n",
+             mode, k, r, O.X, O.Y, got, want);
+      fflush(stdout); assert(0);
+    }
+  }
+  // disk cut by one line at distance h, including near-tangent h = r (1 +- delta)
+  int cuts = 0;
+  FOR (it, 1, 20000) {
+    double r = exp(rndd(log(1e-3), log(1e3))), h;
+    double ds[] = {0, 1e-16, 1e-15, 1e-12, 1e-9, 1e-6, 1e-3};
+    int c = rnd(0, 3); double dl = ds[rnd(0, 6)];
+    h = c == 0 ? r * (1 - dl) : c == 1 ? r * (1 + dl) : c == 2 ? -r * (1 - dl) : rndd(-r, r);
+    vector<pdd> T = {{10 * r, h}, {-10 * r, h}, {0, -10 * r}}; // other two edges >= 6.7 r from O
+    double th = rndd(0, 2 * PI_), co = cos(th), sn = sin(th);
+    pdd O(rndd(-1e3, 1e3), rndd(-1e3, 1e3));
+    for (auto &p : T) p = O + rot(p, co, sn);
+    if (rnd(0, 1)) reverse(ALL(T));
+    double got = polyCircleInter(T, O, r), want = capArea(r, h);
+    cuts++;
+    if (!(fabs(got - want) < 1e-9 * r * r)) {
+      printf("cut r=%.17g h=%.17g got=%.17g want=%.17g\n", r, h, got, want);
+      fflush(stdout); assert(0);
+    }
+  }
+  printf("polyCircleInter: %d cases OK vs numeric integration (each also translated, rotated, re-started, reversed, scaled), max err %.2e; %d tilings (%d pieces) sum to pi r^2; %d line cuts exact\n",
+         cnt, worst, tilings, cells, cuts);
 }

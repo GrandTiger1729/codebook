@@ -160,7 +160,7 @@
 | `8_Geometry/rotatingSweepLine.cpp` | — 無對應題 | 2 173 組一般位置（前提：無三點共線） | 需要外部 `cmp` | — |
 | `8_Geometry/Minimum_Enclosing_Circle.cpp` | `geo/minimum_enclosing_circle` **AC** 25 筆 · 0.033s/5s (1%) | 20 000 組 vs O(n⁴) 暴力（重複點、全部共線、單點、|coord| ≤ 1e9）（**修 bug**：重複點在大座標會 NaN） | 需要外部 `circenter` | test by TIOJ 1093, Lib-Checker Minimum Enclosing Circle |
 | `8_Geometry/Intersection_of_two_circles.cpp` | — 無對應題 | 398 738 組含精確相切（同圓回傳 NaN） | ✅ | test by TIOJ 1503；2026-11-25 函式 `CCinter` 改名 `circleInter` |
-| `8_Geometry/Intersection_of_polygon_and_circle.cpp` | — 無對應題 | 6 263 組 vs 數值積分（含格點、頂點在圓上、圓心在頂點／邊的直線上、重複頂點、座標 1e6）；7 個變異抓到 6 個（剩下的等價） | ✅ | test by HDU 2892；2026-12-06 改 kactl `circlePoly` |
+| `8_Geometry/Intersection_of_polygon_and_circle.cpp` | — 無對應題 | 6 252 組 vs 數值積分（含格點、頂點在圓上、圓心在頂點／邊的直線上、重複頂點、座標 1e6），每組再驗平移、繞 O 旋轉、換起點＋反向、縮放 2^e 不變；3 000 次切割（101 618 塊，含三角形、共線點、重複點、零面積尖刺、節點在 O 或圓上，座標到 1e9、r 小到 1e-6）總和 = πr²；20 000 次直線切圓 vs 精確弓形面積（含 h = r(1 ± 1e-16…1e-3)）；10 個變異抓到 5 個，其餘 2 個等價、3 個只把 u、v 沿邊稍微移動（面積對此只有二階變化） | ✅ | test by HDU 2892；2026-12-06 改 kactl `circlePoly` |
 | `8_Geometry/Intersection_of_line_and_circle.cpp` | — 無對應題 | 299 352 組 | ✅ | test by kactl stress-tests |
 | `8_Geometry/Tangent_line_of_two_circles.cpp` | — 無對應題 | 300 000 組 | ✅ | — |
 | `8_Geometry/CircleCover.cpp` | — 無對應題 | 1 500 組 vs 數值積分（修未定義 `pi`） | 需要外部 `circleInter` | test by TIOJ 1503；2026-11-24 改寫成函式 `circleCover(vector<Cir>)` 回傳 `a[k]`（58 → 36 行） |
@@ -386,6 +386,7 @@
 - **字串自動機統一命名**（AC、PalTree、exSAM）：AC 的 trie 子節點 `ch`，PalTree 與 SAM 的轉移沿用 `next`；字母數 `C`（PalTree 仍固定 26，不需外部常數）、節點數 `tot`、`reset()` 由建構子呼叫、沿 link 累加 `cnt` 的函式叫 `count()`。連結沿用各自的課本名稱：AC 與 PalTree 是 `fail`，SAM 是 suffix link `link`。AC：`_id` → `tot`、`build_fail()` → `build()`，`insert`／`count` 改收 `const string &`。PalTree：`clear()` → `reset()`。行數不變；三題 Library Checker 與三個對拍重跑都過。
 - `Maximum_Clique.cpp` 註解 `relabel: larger degree, smaller index` 改成 `relabel by degree, largest first`：`sort` 不穩定，同度數的點不保證小編號在前（只改註解）。
 - `Minimum_Arborescence_fast.cpp`：`v[i] == -1` 改成 `v[i] < 0`，與下一行 `v[p] < 0` 一致（`v` 的負值只有 -1，行為不變；寫成 `== -1` 下一行會超過 61 欄）。
+- **polyCircleInter 對拍加強**（模板不變）：數值積分只能驗到 1e-4，加上三種不需要積分的精確檢查：(1) 把蓋住圓的正方形切成 k×k 塊（隨機抖動，部分切成三角形、加共線點／重複點／零面積尖刺），各塊答案總和必須是 πr²（誤差 1e-9 r²，含座標 1e9、r = 1e-6 在座標 1e6 旁）；(2) 一條直線切圓，和精確弓形面積比（含幾乎相切）；(3) 平移、旋轉、換起點、反向、縮放 2^e 結果不變。相對誤差 1e-8 的變異（扇形或三角形面積乘 1 + 1e-8）舊測試抓不到、新測試抓得到。參考解的弓形公式要寫成 2 asin(√((r−h)/2r)) 與 (r−h)(r+h)，`acos(h / r)` 和 `r * r - h * h` 在幾乎相切時會失去所有精度（第一版就是參考解錯，模板對到 16 位）。
 
 ## 2026-12-05
 - **Virtual Tree 改介面**（25 → 21 行）：舊版用全域 stack 建 `vG`，題目的程式要寫進 `solve()` 裡（`// do something`），之後還要 `reset`。改成 `virtual_tree(vs)` 回傳邊 `ed = {parent, child}`，演算法仍是單調 stack（每點一次 LCA、一次排序），沒有全域狀態、不需要外部 `N`；需要 `dfn[]`、`dep[]`、`LCA()`。邊的順序是子先於父（順著跑就是由下往上），根是 `ed.back().F`，`vs` 可以有重複。曾試過較短的「相鄰 LCA + 再排序」寫法（14 行，約 3k 次 LCA、兩次排序），n = 1e6、Σk = 2e6 實測：倍增 LCA 下最慢 3.04s vs stack 1.77s，樹剖 LCA 下 0.69s vs 0.47s，各種情況都慢 1.2–3 倍，所以留 stack 版。對拍改測回傳的邊（含重複點）、子先於父的順序與根；拿掉 `ed.pb(p, st.back())` 的變異會被抓到。新舊對比（n = 1e6、Σk = 2e6、去重的 key）：新版在 18 種情況都較快（倍增 LCA 為舊版的 0.37–0.97 倍時間，樹剖 0.26–0.74 倍），舊版 `vG` 的 `push_back` 與遞迴 `reset` 較慢；舊版在預設 8 MB stack 下深樹會因遞迴 `reset` 爆 stack，且 key 重複時會加自環 `vG[u] → u`、`reset` 無窮遞迴（路徑 1-2-3、key {3, 3, 1} 重現）。可測的 OJ：luogu P4103（n 1e6）、P2495、P3233，CF 613D。

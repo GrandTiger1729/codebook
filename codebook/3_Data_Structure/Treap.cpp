@@ -58,7 +58,7 @@ void insert(node *&o, int k) {
 }
 void interval(node *&o, int l, int r) {
   node *a, *b, *c;
-  split2(o, a, b, l - 1), split2(b, b, c, r);
+  split2(o, a, b, l - 1), split2(b, b, c, r - l + 1);
   // operate
   o = merge(a, merge(b, c));
 }

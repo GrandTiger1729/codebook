@@ -82,7 +82,7 @@
 
 | 模版 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|
-| `5_String/KMP.cpp` | — 無對應題 | 200 000 組 σ≤3（空 pattern 不可） | 需要外部 `MAXN` | — |
+| `5_String/KMP.cpp` | — 無對應題 | 200 000 組 σ≤3，`match` 與 `kmp` 的 border 陣列 vs 窮舉，string 與 `vector<int>` 都測（空 pattern 不可） | ✅ | — |
 | `5_String/Z-value.cpp` | `string/zalgorithm` **AC** 29 筆 · 0.034s/5s (1%) | — | ✅ | test by Lib-Checker Z Algorithm |
 | `5_String/RollingHash.cpp` | — 無對應題 | 400 個字串（σ ≤ 3）的所有等長子字串對（220 萬對）：雜湊相等 ⇔ 子字串相等；`string` 與 `vector<int>` 一致 | ✅ | 2026-11-17 加入（mod 2^61−1、隨機底數） |
 | `5_String/Manacher.cpp` | `string/enumerate_palindromes` **AC** 24 筆 · 0.074s/5s (1%) | 20 000 組 n≤200 vs 暴力（字母含填充用的 `%`） | ✅ | test by Lib-Checker Enumerate Palindromes, local brute force |
@@ -362,6 +362,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-06
+- **KMP 改成 ckiseki 的形式**（16 → 19 行）：舊版全域 `fail[MAXN]` 因為 `// optimize` 那行其實是 Knuth 的 strong failure function，不是 border 陣列（`aaaa` 得到 `-1 -1 -1 -1 3`，border 應為 `-1 0 1 2 3`），`match` 雖然對，但陣列不能拿來算週期、KMP 自動機等。新版 `vector<int> kmp(const auto &s)` 回傳 0-base border 陣列 `fail[i]`（`s[0..i]` 的最長真 border，週期 `i + 1 - fail[i]`，同 KACTL `pi`、ckiseki `kmp`），`match(A, B)` 介面不變；不需要 `MAXN`；`const auto &` 所以 `vector<int>` 也能用；`while (k > 0 && …)` 明寫 0-base。名稱 `fail` 與 AC、PalTree 一致（多一行）。速度相同（|A| = 1e7：0.032/0.041/0.019s → 0.036/0.044/0.013s）。對拍加測 border 陣列與 `vector<int>`，5 個變異都會被抓到。
 - **Dominator Tree 改成 SCC 風格**（52 → 42 行，**介面改變**）：`DominatorTree dt(n); dt.work(r);`，讀全域 `adj`（同 SCC／EBCC／VBCC），建構子配置所有陣列，不需要 `init`、`add_edge`、外部 `N`。對外只有 `idom[v]`（點編號；根與走不到的點為 0，用 `dfn[v] == 0` 區分走不到的點）；舊版公開的 `idom[]` 是 DFS 序、答案在 `tree[]`。DFS 序的 idom 改成 `work()` 內的區域變數 `dom`，最後一次轉成點編號；`tree` 拿掉，註解附建子節點列表的一行寫法。反向圖 `rG` 與 bucket `bkt` 也改成 `work()` 內的區域變數，`rG` 直接建在 DFS 序上（可達點的出邊一定指向可達點），去掉 `if (v = dfn[v])`；bucket 不再借用 `tree[]`。改名：`dominator_tree` → `DominatorTree`、`Time` → `dfcnt`、`tarjan` → `work`。演算法不變（`find(y, x)` 以 y ≤ x 停止、取代 LINK，與 ckiseki、ei1333 的顯式 LINK 等價）。新增對拍 `verify/stress/Graph/Dominator_Tree.cpp`（60 000 張圖 vs 窮舉），5 個變異都會被抓到；LC driver 改成填 `adj`、輸出 `idom[v] - 1`，AC。
 - **Kuhn–Munkres 縮短**（52 → 44 行）：演算法不變（保留 bfs 版的提前結束，權重大量相同時遠快於 e-maxx Hungarian，所以不換成 Hungarian）。`add_edge` 改兩行寫法；`fill_n` 併行；求 `d` 用 `min`；更新 `hr`/`slk` 改成一行三元運算；n ≤ m 時每列一定配到，拿掉 `fl[i] != -1` 的檢查。對拍 20 000 組與 Library Checker 都過。
 - **NTT 單位根表改成逐層連續**（33 → 29 行）：舊表 `w[i]` 是同一個 N 次單位根的冪，長度 L 的那層以步長 `N / L` 讀，小變換（Newton、Bostan–Mori 裡很多）每次都橫跨 4 MB 的表、cache miss。改成 `k = 2^u` 時 `w[k..2k)` 放 2k 次單位根的冪，每層讀連續一段。表大小、`N`、`struct NTT`、`ntt(a)`／`ntt(a, true)` 和輸出都不變（`Mul` 預設 `bound = N` 照舊）；butterfly 直接以半長 `k` 迴圈，`if (!inv) return;`。LC 單跑最大時間：exp 1.61 → 0.71s、pow 2.22 → 1.01s、kth term 3.22 → 1.39s、CompInv large 3.92 → 1.50s、inv 0.40 → 0.20s、convolution 0.26 → 0.19s。kactl 式重寫（lazy `static` 表、去掉 `N`）速度相同，但 `N` 仍是 `Mul` 的預設上限，不採用。N 的大小：令 P = 不小於最長多項式的 2 的冪，一般運算要 N ≥ 2P，`power_proj`／`CompInv` 要 N ≥ 4P。

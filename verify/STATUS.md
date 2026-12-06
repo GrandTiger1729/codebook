@@ -362,6 +362,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-06
+- **MinimumSteinerTree：Floyd 換成 Dijkstra**（63 → 51 行）：每個 mask 做完子集合併後，以所有 `dp[msk][j]` 為起點跑一次 Dijkstra（鄰接表 `g[N]`，邊 `(to, w, id)`），取代 Floyd 的 `dst`/`mid`/`eid` 三個 N×N 矩陣、`shortest_path()` 與 `path()`；鬆弛時直接記邊號 `eid[msk][i]`，`walk` 直接 push。介面不變（`init`、單向 `add_edge(u, v, w, id)`、`vcst`、`solve(ter)`、`ans`），`from` 的編碼不變（0 基底、`s > 0` 合併、`-j - 1` 從 j 來）。改名：`fr` → `from`；合併與 Dijkstra 都用 `if (ll v = …; v < d[i])` 的寫法。複雜度 O(V³ + V·3^T + V²·2^T)（舊註解漏了 Floyd 的 V³）→ O(V·3^T + 2^T (V + E) log(V + E))。速度：LC（n ≤ 100）0.092–0.105s → 0.111–0.115s；完全圖 n = 100、T = 12：105 → 154 ms；稀疏圖 n = 1000、m = 3000、T = 8：685 → 52 ms，T = 10：1306 → 239 ms；n = 2000、m = 6000、T = 8：7465 → 109 ms。對拍不用改，通過；Library Checker 24 筆 AC。
 - **C3C4**：`template <class F>` 改成 `template <class Func>`（`F` 是巨集 `first`，原本因為兩處一致都被換掉才能編譯，但違反不用 `F`/`S`/`I` 當名字的規則）。對拍與 Library Checker Enumerate Triangles 重跑都過。
 - **Vizing**：新版重交 CF 101933 G（Game Scheduling，K_{n,…,n} 的邊著色，≤ (m−1)n + 1 輪）AC；送出前本地檢查全部 241 組合法輸入（每輪無重複選手、同隊不對戰、每對恰一次、輪數上限）。`test by` 註記改成新版。這題輸入都是完全多部圖，對模板只算健全性檢查，主要依據仍是對拍與 Library Checker。
 - **fac_no_p 改用區域 vector**（14 → 12 行）：全域 `prod[MAXP]` 每次呼叫都從頭重建，沒有跨呼叫重用，卻要使用者給 `MAXP` 且必須 `MAXP > p^k`（表填到 `prod[pk]`，`MAXP = p^k` 會越界一格）；改成 `vector<ll> prod(pk + 1, 1)`，不需要 `MAXP`。填表的 if/else 併成一行三元運算。「算什麼」的註解在最上面，複雜度在結尾。速度：每次呼叫約 1.3–4 ms（p^k ≈ 5e5–1e6）；三元運算對 p 的倍數也做一次 `% pk`，p = 2 時比 if/else 慢約 40%（1.5 → 2.0 ms），vector 本身與全域陣列差 ±15%，exLucas 每個質數冪只呼叫 3 次，可忽略。對拍拿掉 `MAXP` 後通過。

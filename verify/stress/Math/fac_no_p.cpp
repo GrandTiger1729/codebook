@@ -1,6 +1,5 @@
 #include "prelude.h"
 #include "stress.h"
-const int MAXP = 1e6 + 5;
 ll mpow(ll a, ll e, ll m) { // memorised helper the template expects
   ll r = 1 % m; a %= m;
   for (; e; e >>= 1, a = a * a % m) if (e & 1) r = r * a % m;

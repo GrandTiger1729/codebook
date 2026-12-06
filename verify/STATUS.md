@@ -117,7 +117,7 @@
 | `6_Math/Pollard_Rho.cpp` | `number_theory/factorize` **AC** 31 筆 · 0.069s/10s (1%)（2026-11-17 改 kactl 式批次 gcd，原本 1.167s） | 24 萬組：n ≤ 2·10⁵ 窮舉 vs 試除法、2ᵏ·p、隨機至 10¹⁸、兩個約 10⁹ 質數之積、質數平方與立方、Carmichael 數、連續呼叫累加 | 需要外部 `prime` | test by Lib-Checker Factorize |
 | `6_Math/Simplex_Algorithm.cpp` | — 無對應題 | 12 000 組 vs 頂點枚舉（最佳/無界/不可行）+ 275 組對偶 | 需要外部 `MAXN`、`MAXM`、`INF` | 2026-11-18 改寫（見最後一節） |
 | `6_Math/chineseRemainder.cpp` | — 無對應題 | 724 575 組含非互質、無解、lcm 到 4e18（大 gcd、單一模數近 4e18）（**修溢位**） | 需要外部 `exgcd` | — |
-| `6_Math/fac_no_p.cpp` | `enumerative_combinatorics/binomial_coefficient` 無法驅動 | 44 960 組 vs 直接計算 | 需要外部 `MAXP` | test by luogu P4720 |
+| `6_Math/fac_no_p.cpp` | `enumerative_combinatorics/binomial_coefficient` 無法驅動 | 44 960 組 vs 直接計算 | ✅ | test by luogu P4720 |
 | `6_Math/QuadraticResidue.cpp` | `number_theory/sqrt_mod` **AC** 13 筆 · 0.064s/10s (1%) | 289 050 組（p < 2000 每個 a 窮舉 + 大質數植入解） | ✅ | test by Lib-Checker Sqrt Mod, local brute force |
 | `6_Math/PiCount.cpp` | `number_theory/counting_primes` **AC** 31 筆 · 0.033s/5s (1%) | — | ✅ | test by luogu P7884, Lib-Checker Counting Primes |
 | `6_Math/DiscreteLog.cpp` | `number_theory/discrete_logarithm_mod` **AC** 20 筆 · 0.264s/10s (3%) | 585 220 組（m ≤ 120 窮舉 + 植入解到 1e9；443 296 組無解） | ✅ | test by Lib-Checker Discrete Logarithm |
@@ -362,6 +362,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-06
+- **fac_no_p 改用區域 vector**（14 → 12 行）：全域 `prod[MAXP]` 每次呼叫都從頭重建，沒有跨呼叫重用，卻要使用者給 `MAXP` 且必須 `MAXP > p^k`（表填到 `prod[pk]`，`MAXP = p^k` 會越界一格）；改成 `vector<ll> prod(pk + 1, 1)`，不需要 `MAXP`。填表的 if/else 併成一行三元運算。「算什麼」的註解在最上面，複雜度在結尾。速度：每次呼叫約 1.3–4 ms（p^k ≈ 5e5–1e6）；三元運算對 p 的倍數也做一次 `% pk`，p = 2 時比 if/else 慢約 40%（1.5 → 2.0 ms），vector 本身與全域陣列差 ±15%，exLucas 每個質數冪只呼叫 3 次，可忽略。對拍拿掉 `MAXP` 後通過。
 - **KMP 改成 ckiseki 的形式**（16 → 19 行）：舊版全域 `fail[MAXN]` 因為 `// optimize` 那行其實是 Knuth 的 strong failure function，不是 border 陣列（`aaaa` 得到 `-1 -1 -1 -1 3`，border 應為 `-1 0 1 2 3`），`match` 雖然對，但陣列不能拿來算週期、KMP 自動機等。新版 `vector<int> kmp(const auto &s)` 回傳 0-base border 陣列 `fail[i]`（`s[0..i]` 的最長真 border，週期 `i + 1 - fail[i]`，同 KACTL `pi`、ckiseki `kmp`），`match(A, B)` 介面不變；不需要 `MAXN`；`const auto &` 所以 `vector<int>` 也能用；`while (k > 0 && …)` 明寫 0-base。名稱 `fail` 與 AC、PalTree 一致（多一行）。速度相同（|A| = 1e7：0.032/0.041/0.019s → 0.036/0.044/0.013s）。對拍加測 border 陣列與 `vector<int>`，5 個變異都會被抓到。
 - **Dominator Tree 改成 SCC 風格**（52 → 42 行，**介面改變**）：`DominatorTree dt(n); dt.work(r);`，讀全域 `adj`（同 SCC／EBCC／VBCC），建構子配置所有陣列，不需要 `init`、`add_edge`、外部 `N`。對外只有 `idom[v]`（點編號；根與走不到的點為 0，用 `dfn[v] == 0` 區分走不到的點）；舊版公開的 `idom[]` 是 DFS 序、答案在 `tree[]`。DFS 序的 idom 改成 `work()` 內的區域變數 `dom`，最後一次轉成點編號；`tree` 拿掉，註解附建子節點列表的一行寫法。反向圖 `rG` 與 bucket `bkt` 也改成 `work()` 內的區域變數，`rG` 直接建在 DFS 序上（可達點的出邊一定指向可達點），去掉 `if (v = dfn[v])`；bucket 不再借用 `tree[]`。改名：`dominator_tree` → `DominatorTree`、`Time` → `dfcnt`、`tarjan` → `work`。演算法不變（`find(y, x)` 以 y ≤ x 停止、取代 LINK，與 ckiseki、ei1333 的顯式 LINK 等價）。新增對拍 `verify/stress/Graph/Dominator_Tree.cpp`（60 000 張圖 vs 窮舉），5 個變異都會被抓到；LC driver 改成填 `adj`、輸出 `idom[v] - 1`，AC。
 - **Kuhn–Munkres 縮短**（52 → 44 行）：演算法不變（保留 bfs 版的提前結束，權重大量相同時遠快於 e-maxx Hungarian，所以不換成 Hungarian）。`add_edge` 改兩行寫法；`fill_n` 併行；求 `d` 用 `min`；更新 `hr`/`slk` 改成一行三元運算；n ≤ m 時每列一定配到，拿掉 `fl[i] != -1` 的檢查。對拍 20 000 組與 Library Checker 都過。

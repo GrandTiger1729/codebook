@@ -1,30 +1,34 @@
-// max common independent set of two matroids on
-// {0..n-1}. Each matroid provides
-//   void build(const vector<int> &s) // s[i]: i in S?
-//   bool ind(int x, int y) // S - x + y independent?
-//                          // x = -1 means just S + y
-// O(r) rounds, each O(n^2) oracle calls. Weighted ver:
-// replace the BFS with Bellman-Ford minimising
-// (sum of w(x), x in S / -w(y), y not in S; #edges).
+// max common independent set of matroids M1, M2 on
+// {0..n-1}; returns sel, sel[i] = 1 if i is taken.
+// Each matroid has, for the taken set S:
+//   build(s): S = s, called once per round
+//   ind(x, y): is S - x + y independent? (x = -1: S + y)
+// O(r n^2) ind calls, r = answer size. Weighted: use
+// Bellman-Ford, cost w(x) if x in S else -w(x), ties by
+// fewer edges; round k gives the best of size k.
 template <class M1, class M2>
 vector<int> matroid_isect(int n, M1 &m1, M2 &m2) {
   vector<int> sel(n, 0);
   while (1) {
     m1.build(sel), m2.build(sel);
-    vector<int> pre(n, -2), q;
-    FOR (y, 0, n - 1)
-      if (!sel[y] && m1.ind(-1, y)) pre[y] = -1, q.pb(y);
+    // shortest augmenting path; edges (x in S, y not in S):
+    // x -> y if m1.ind(x, y), y -> x if m2.ind(x, y)
+    vector<int> pre(n, -2), sink(n); // -2 unseen, -1 source
+    queue<int> q;
+    FOR (y, 0, n - 1) if (!sel[y]) {
+      sink[y] = m2.ind(-1, y);
+      if (m1.ind(-1, y)) pre[y] = -1, q.push(y);
+    }
     int t = -1;
-    for (int h = 0; h < (int)q.size(); h++) {
-      int u = q[h];
-      if (!sel[u] && m2.ind(-1, u)) {
-        t = u;
-        break;
+    while (!q.empty() && t < 0) {
+      int u = q.front();
+      q.pop();
+      if (sink[u]) t = u;
+      else FOR (v, 0, n - 1) {
+        if (pre[v] != -2 || sel[v] == sel[u]) continue;
+        if (sel[u] ? m1.ind(u, v) : m2.ind(v, u))
+          pre[v] = u, q.push(v);
       }
-      FOR (v, 0, n - 1) if (pre[v] == -2)
-        if (sel[u] ? !sel[v] && m1.ind(u, v)
-                   : sel[v] && m2.ind(v, u))
-          pre[v] = u, q.pb(v);
     }
     if (t < 0) return sel;
     for (int v = t; v != -1; v = pre[v]) sel[v] ^= 1;

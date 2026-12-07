@@ -45,20 +45,32 @@ struct ColorMat { // <= cap[c] chosen of colour c
   }
 };
 struct GraphMat { // chosen edges form a forest
-  int n;
+  int n, dfcnt;
   vector<pair<int, int>> e;
-  vector<int> sel, f;
-  GraphMat(int n, vector<pair<int, int>> e)
-    : n(n), e(e), f(n) {}
-  void build(const vector<int> &s) { sel = s; }
-  int fd(int a) {
-    while (f[a] != a) a = f[a] = f[f[a]];
-    return a;
+  vector<int> root, dfn, out;
+  vector<vector<int>> g;
+  GraphMat(int n, vector<pair<int, int>> e) : n(n), e(e) {}
+  void dfs(int u, int pa, int r) {
+    root[u] = r, dfn[u] = dfcnt++;
+    for (int v : g[u]) if (v != pa) dfs(v, u, r);
+    out[u] = dfcnt;
+  }
+  void build(const vector<int> &s) {
+    g.assign(n, {}), root.assign(n, -1), dfn = out = root;
+    FOR (i, 0, (int)e.size() - 1) if (s[i])
+      g[e[i].F].pb(e[i].S), g[e[i].S].pb(e[i].F);
+    dfcnt = 0;
+    FOR (u, 0, n - 1) if (root[u] < 0) dfs(u, -1, u);
+  }
+  bool in_sub(int u, int v) { // v in subtree of u?
+    return dfn[u] <= dfn[v] && dfn[v] < out[u];
   }
   bool ind(int x, int y) {
-    iota(f.begin(), f.end(), 0);
-    FOR (i, 0, (int)e.size() - 1)
-      if (sel[i] && i != x) f[fd(e[i].F)] = fd(e[i].S);
-    return fd(e[y].F) != fd(e[y].S);
+    auto [a, b] = e[y];
+    if (root[a] != root[b]) return 1;
+    if (x < 0) return 0;
+    auto [up, low] = e[x];
+    if (dfn[up] > dfn[low]) swap(up, low);
+    return in_sub(low, a) != in_sub(low, b); // x on a-b path
   }
 };

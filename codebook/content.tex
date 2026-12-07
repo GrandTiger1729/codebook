@@ -81,9 +81,10 @@
 % \inputcode{Rolling Hash}{5_String/RollingHash.cpp} % test by local brute force (all substring pairs)
 \inputcode{Manacher}{5_String/Manacher.cpp} % test by Lib-Checker Enumerate Palindromes, local brute force
 % \inputcode{Suffix Array}{5_String/SA_LCP_becaido.cpp} % test by caido, Lib-Checker Suffix Array
+\inputcode{Suffix Array Doubling}{5_String/SA_Doubling.cpp} % suffix_array() of SA_LCP_becaido; LCP in LCP Array; test by Lib-Checker Suffix Array, local brute force
 % \inputcode{SAIS C++20}{5_String/SAIS-C++20.cpp} % test by Lib-Checker Suffix Array
 \inputcode{SAIS}{5_String/SAIS.cpp} % test by Lib-Checker Suffix Array, local brute force
-\inputcode{LCP Array}{5_String/LCP_Array.cpp} % SA from SAIS; test by Lib-Checker Number of Substrings, local brute force
+\inputcode{LCP Array}{5_String/LCP_Array.cpp} % SA from SAIS or Suffix Array Doubling; test by Lib-Checker Number of Substrings, local brute force
 % \inputcode{SAIS}{5_String/SAIS-old.cpp} % test by CF 104901 H, Lib-Checker Suffix Array
 \inputcode{Aho-Corasick Automaton}{5_String/Aho-Corasick_Automaton.cpp} % std_abs plus count() for per-pattern occurrences; needs N, C; test by Lib-Checker Aho-Corasick, local brute force (fail links, match, count)
 \inputcode{Minimum Rotation}{5_String/MinimumRotation.cpp} % test by CSES Minimal Rotation
@@ -143,7 +144,7 @@
 \inputcode{PointSegDist}{8_Geometry/PointSegDist.cpp} % test by aizu oj CGL_2_D
 \inputcode{Heart}{8_Geometry/Heart.cpp} % circenter test by Lib-Checker Minimum Enclosing Circle
 \inputcode{point in circle}{8_Geometry/point_in_circle.cpp}
-% \inputcode{Convex hull}{8_Geometry/Convex_hull.cpp} % out for space 2026-11-24; Minkowski Sum, minMaxEnclosingRectangle still call hull() (returns the strict CCW hull from the min point; 1 point -> {p}); test by Zerojudge b398, Lib-Checker Static Convex Hull
+\inputcode{Convex hull}{8_Geometry/Convex_hull.cpp} % back 2026-12-07; strict CCW hull from the lexical min, 1 point -> {p}; used by Minkowski Sum, minMaxEnclosingRectangle; test by Zerojudge b398, Lib-Checker Static Convex Hull
 % \inputcode{Farthest Pair}{8_Geometry/FarthestPair.cpp} % test by Lib-Checker Furthest Pair, local brute force
 \inputcode{PointInConvex}{8_Geometry/PointInConvex.cpp} % test by CF 104114 B, CF 101242 J (World Finals' problem)
 \inputcode{Point In Polygon}{8_Geometry/PointInPolygon.cpp} % test by local brute force (winding number on star polygons)

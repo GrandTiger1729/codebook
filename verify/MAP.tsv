@@ -39,6 +39,7 @@ other/find_linear_recurrence	find_linear_recurrence.cpp	6_Math/Berlekamp-Massey.
 number_theory/min_of_mod_of_linear	min_of_mod_of_linear.cpp	6_Math/ModMin.cpp	driver binary searches on top of mod_min (mod_min itself patched: `; ~y`)
 tree/rooted_tree_isomorphism_classification	rooted_tree_isomorphism_classification.cpp	9_Else/tree_hash.cpp	
 string/suffixarray#becaido	suffixarray_becaido.cpp	5_String/SA_LCP_becaido.cpp	
+string/suffixarray#doubling	suffixarray_doubling.cpp	5_String/SA_Doubling.cpp	
 string/number_of_substrings	number_of_substrings.cpp	5_String/exSAM.cpp	driver supplies N and CNUM
 geo/static_convex_hull	static_convex_hull.cpp	8_Geometry/Convex_hull.cpp	works on pll but 8_Geometry/Default_code.cpp only defines the pdd primitives, so ori/sign/cross come from the driver
 geo/sort_points_by_argument	sort_points_by_argument.cpp	8_Geometry/Polar_Angle_Sort.cpp	integer sign/cross/abs2 from the driver; the template starts at the +x axis so the driver rotates to LC's atan2 convention

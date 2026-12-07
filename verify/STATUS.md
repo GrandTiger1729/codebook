@@ -87,6 +87,7 @@
 | `5_String/RollingHash.cpp` | — 無對應題 | 400 個字串（σ ≤ 3）的所有等長子字串對（220 萬對）：雜湊相等 ⇔ 子字串相等；`string` 與 `vector<int>` 一致 | ✅ | 2026-11-17 加入（mod 2^61−1、隨機底數） |
 | `5_String/Manacher.cpp` | `string/enumerate_palindromes` **AC** 24 筆 · 0.074s/5s (1%) | 20 000 組 n≤200 vs 暴力（字母含填充用的 `%`） | ✅ | test by Lib-Checker Enumerate Palindromes, local brute force |
 | `5_String/SA_LCP_becaido.cpp` | `string/suffixarray#becaido` **AC** 50 筆 · 0.167s/5s (3%) | — | ✅ | test by caido, Lib-Checker Suffix Array |
+| `5_String/SA_Doubling.cpp` | `string/suffixarray#doubling` **AC** 50 筆 · 0.216s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000（含週期串、字元 1～127），共 30 252 組 vs 暴力排序 | ✅ | 2026-12-07 放回書中：`SA_LCP_becaido` 的 `suffix_array()`（LCP 已在 LCP Array） |
 | `5_String/SAIS-C++20.cpp` | `string/suffixarray` **AC** 50 筆 · 0.181s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組 | ✅ | 2026-11-22 書中改用 SAIS.cpp（註解掉） |
 | `5_String/SAIS.cpp` | `string/suffixarray#sais` **AC** 50 筆 · 0.064s/5s (1%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組；另 10 萬組 vs 暴力排序 | ✅ | 2026-11-22 改寫：教科書式 SA-IS（S/L 型、LMS、induce、命名遞迴），不用 C++20 ranges；n = 5e6 速度與 SAIS-C++20 相同 |
 | `5_String/LCP_Array.cpp` | `string/number_of_substrings#lcp` **AC** 24 筆 · 0.065s/5s (1%) | 30 000 組 n≤2000（含週期串）vs 直接比相鄰後綴 | ✅ | SA 由 SAIS 產生；2026-11-17 從 SA_LCP_becaido 拆出（倍增 SA 刪掉） |
@@ -144,7 +145,7 @@
 | `8_Geometry/PointSegDist.cpp` | — 無對應題 | 400 000 組 vs long double 投影 | ✅ | test by aizu oj CGL_2_D |
 | `8_Geometry/Heart.cpp` | `geo/minimum_enclosing_circle` **AC** 25 筆 · 0.033s/5s (1%) | 294 534 個三角形（外心/內心/重心/垂心性質） | ✅ | circenter test by Lib-Checker Minimum Enclosing Circle |
 | `8_Geometry/point_in_circle.cpp` | — 無對應題 | 686 947 組，exact `__int128` 參考，含 |coord| ≤ 1e9 與恰好共圓（p 須 CCW） | ✅ | — |
-| `8_Geometry/Convex_hull.cpp`（不在書中） | `geo/static_convex_hull` **AC** 25 筆 · 0.168s/5s (3%) | — | ✅ | test by Zerojudge b398, Lib-Checker Static Convex Hull；2026-11-24 拿出書（版面），Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`；2026-12-06 改成回傳 `vector` |
+| `8_Geometry/Convex_hull.cpp` | `geo/static_convex_hull` **AC** 25 筆 · 0.168s/5s (3%) | — | ✅ | test by Zerojudge b398, Lib-Checker Static Convex Hull；2026-11-24 拿出書（版面），Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`；2026-12-06 改成回傳 `vector`；2026-12-07 放回書中 |
 | `8_Geometry/FarthestPair.cpp` | `geo/furthest_pair` **AC** 46 筆 · 0.366s/5s (7%) | 29 975 個凸包（座標到 1e9、含共線）vs O(n²) | 需要外部 `pll` primitives | 2026-11-17 加入（旋轉卡尺）；2026-12-06 起 `hull()` 對同一點回傳 `{p}`，driver 不再先去重 |
 | `8_Geometry/PointInConvex.cpp` | — 無對應題 | 1 988 萬筆查詢（不可有共線頂點），含 |coord| ≤ 1e9、凸包到 95 786 點 | ✅ | test by CF 104114 B, CF 101242 J (World Finals' problem) |
 | `8_Geometry/minDistOfTwoConvex.cpp`（不在書中） | — 無對應題 | 40 000 組 vs exact 相交判斷 + long double 點到線段距離（17 927 組相交／相接、22 687 組有一邊是點或線段），含 |coord| ≤ 5e8；6 個變異抓到 5 個（剩下的等價） | 需要外部 `Minkowski`、`PointInConvex`；|coord| ≤ 5e8 | 2026-12-06 修：原本是 `pdd` 版，跟 `pll` 的 Minkowski 不相容，編譯不過 |
@@ -360,6 +361,13 @@
 - **fac_no_p**：複雜度註解跟著拿掉 `mpow` 改成 `O(p^k + log_p n)`。
 - **Segment Tree Beats**：新增純文字筆記（節點要維護什麼、chmin 三種情況、合併、tag 順序、複雜度），程式碼不放進書。
 - **Centroid Decomposition**：移出書（comment out）。
+
+## 2026-12-07
+- **Minimum Enclosing Circle 註明精度**：結尾註解加上 `|coord| <= 1e9: error ~1e-7`（不多佔行）。量測：點集中在 (OFF, OFF) 附近、範圍 1～1000，各 3 000 組對 long double 暴力：OFF = 1e9 時半徑誤差最多 7.4e-8、點在圓外最多 1.5e-7，仍在一般 1e-6 容許內；OFF = 1e11 時達 1e-5。先減 p[0] 再加回可讓半徑幾乎精確，但圓心加回絕對座標後在 1e9 仍只有約 1e-7 的精度，且 `circenter` 本來就以 a 為原點計算，故程式不改。
+- **頁首左右對調**（比賽規定）：隊名移到左邊、頁碼移到右邊。仍為 25 頁。
+- **Convex hull 放回書中**（15 行）：2026-11-24 為了版面拿出，現在回傳嚴格 CCW 凸包、從字典序最小點開始，Minkowski Sum、minMaxEnclosingRectangle 直接呼叫。LC `geo/static_convex_hull` 重跑 **AC**。
+- **倍增 SA 放回書中**（`5_String/SA_Doubling.cpp`，25 行）：`SA_LCP_becaido` 的 `suffix_array()` 原樣是 39 行（只比 SAIS 的 49 行少 10 行），精簡成 25 行，保留它的變數名（`sa`、`rnk`、`nrnk`、`cnt`、`lp`、`len`）和結構（循環位移 `lp`、依 `rnk` 計數排序、重新編號 `nrnk`）：拿掉 `n == 1` 特例；第一輪改成依字元 `sort`，`rnk` 直接用字元（`cnt` 開 `max(n, 256)`）；每輪不再新開 vector；前綴和用 `partial_sum`；位移用 `% n`。LCP 沿用 LCP Array。新增 LC driver `string/suffixarray#doubling` 與對拍（30 252 組 vs 暴力排序）。註解寫明字元須在 [1, 127]（`char` 有號，≥ 128 會變負數使 `cnt` 越界，且 `sort` 會排到 `'\0'` 前面；不修，比賽幾乎都是可見字元）。`SA_LCP_becaido.cpp` 保留、仍註解掉。
+- 兩者加入後仍為 25 頁；再加 Bottleneck Tree（29 行）也是 25 頁，之後約剩 32 行。
 
 ## 2026-12-06
 - **MinimumMeanCycle 註解**（20 → 23 行）：開頭註解改寫，`{p, q}` 為最小平均 p/q、gcd = 1、無環時 q = 0；權重可正可負；複雜度移到參數行。新增兩行「如何找出環」的提示：記錄每個 `d[k][v]` 的來源邊，從達到答案的 v（標 `// best v`）往回走 n 步，路徑上任一個環都是最佳（扣掉 μ 後無負環、該 n 步路徑是最短路，拿掉環不會更短，故環權重為 0）。DP 那行改成三行，不再把條件斷在中間。程式邏輯不變，對拍通過。完整可構造版本（另存 `par` 表）在 review 資料夾測過：20 200 組對拍、回傳的環都檢查過；稠密 n = 1000 約與原版同速，因題目少見只放提示。

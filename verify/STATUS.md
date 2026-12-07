@@ -186,7 +186,7 @@
 | `9_Else/DynamicConvexTrick.cpp` | `data_structure/line_add_get_min` **AC** 15 筆 · 0.167s/5s (3%) | — | ✅ | test by TIOJ 1921, Lib-Checker Line Add Get Min |
 | `9_Else/All_LCS.cpp` | `string/prefix_substring_lcs` **AC** 11 筆 · 0.115s/5s (2%) | — | ✅ | test by Lib-Checker Prefix-Substring LCS |
 | `9_Else/DLX.cpp`（不在書中） | — 無對應題 | — | 需要外部 `NN` | test by TIOJ 1333, 1381 |
-| `9_Else/MatroidIntersection.cpp` | — 無對應題 | 3 000 組（圖擬陣 ∩ 分割擬陣，n ≤ 7、m ≤ 12）vs 2^m 窮舉；V = 1000、m = 5000 與舊版答案相同，0.68s（舊版 54.6s） | ✅ | test by local brute force (graphic x colourful) |
+| `9_Else/MatroidIntersection.cpp` | — 無對應題（NTU PK 2019 A Cool Problem 本地對拍：兩組範例 + 2 000 組 vs 窮舉，N = 50、M = 210 為 0.005s） | 4 000 組 × 每個大小 k（圖擬陣 ∩ 分割擬陣，n ≤ 7、m ≤ 12，權重全 0／小（大量平手）／±1e6）共 15 943 次 vs 2^m 窮舉 | ✅ | test by local brute force (graphic x colourful, weighted, every size k); NTU PK 2019 A (local only) |
 | `9_Else/AdaptiveSimpson.cpp` | — 無對應題 | 40 000 個積分 | ✅ | test by CF 101193J, 100553D |
 | `9_Else/simulated_annealing.cpp` | — 無對應題 | — | 片段，非獨立編譯單元 | — |
 | `9_Else/tree_hash.cpp` | `tree/rooted_tree_isomorphism_classification` **AC** 17 筆 · 0.166s/5s (3%) | — | 需要外部 `G`、`N` | test by CSES Tree Isomorphism I, Lib-Checker Rooted Tree Isomorphism Classification |
@@ -377,6 +377,7 @@
 - **GraphMat 加速**（`MatroidIntersection.cpp`，18 → 30 行）：舊版每次 `ind` 都重建 DSU（O(m)），總共 O(r·m³)。改成 `build` 每輪 DFS 一次選中的森林，記下每點所在樹的根 `root` 與 `dfn`/`out`；`ind(x, y)`：y 兩端不同連通塊 → 可以；否則 x 必須在 y 兩端的樹上路徑上（x 的子端點子樹恰好含 y 的一端），O(1)。總共 O(r·m²)。V = 200、m = 2000：0.61s → 0.01s；V = 1000、m = 5000：54.6s → 0.68s，答案相同。對拍 3 000 組通過；拿掉「取 x 較深端點」的 `swap` 的變異會被抓到。仍 25 頁。
 - **matroid_isect 的 BFS 改寫**（只改寫法，演算法不變）：佇列改成 `queue<int>`（原本 `vector` + 頭指標 `h` 是 Claude 寫的，不是本書習慣）；起點與終點在同一個迴圈算好（`sink[]`，每輪多 n 次 oracle 呼叫）；「只在 S 內外之間連邊」拆成一個 `continue`；拿掉 `break`；兩行註解寫出交換圖的邊與「取最短路」。對拍 3 000 組通過，V = 1000、m = 5000 答案相同。仍 25 頁。
 - **擬陣介面 `ind(x, y)` 改名 `can_add(y, x = -1)`**（**介面改變**，行數不變）：「加入 y、移除 x 後是否獨立」；只加入 y 寫成 `can_add(y)`，不必再傳 -1。邊的規則兩種方向參數順序一致（`x -> y` 問 `m1.can_add(y, x)`，`y -> x` 問 `m2.can_add(y, x)`）。`ColorMat`、`GraphMat` 一起改；`matroid_isect` 的 `sel` 改名 `taken`、`pre` 改名 `from`；交換圖的邊抽成 `edge(u, v)` lambda（只判斷邊，不含 BFS 的「未拜訪」），改寫成帶權版時 Bellman-Ford 可直接沿用；`10_Theorem/Matroid.tex` 拿掉重複的介面說明（程式碼開頭已有），只留「xor basis 與連通性沒有現成 struct，自己寫 `build` 和 `can_add`」。對拍 3 000 組通過，仍 25 頁。
+- **Matroid Intersection 改成帶權版**（**介面改變**：`matroid_isect(n, m1, m2, w, k = INT_MAX)`）：回傳大小 k（預設最大）中權重最大的共同獨立集；不帶權傳 `w = 0`。BFS 換成 SPFA，`d = (cost, #edges)`，元素成本 `taken ? w : -w`，取 `d` 最小的終點；`edge`、`from`、`sink`、`taken`、`can_add` 不變。平手時取邊數少的路徑是必要的：拿掉這個平手規則，對拍會得到不合法的集合。動機：NTU PK 2019 A（Cool Problem，恰好 k0、k1 條顏色 0、1 的最小生成樹）需要帶權，手改 BFS 容易漏掉平手規則。代價：不帶權時不能在第一個終點停下，V = 200、m = 2000 由 0.01s 變 1.4s，V = 1000、m = 5000 由 0.8s 變 43s（題目的 n 通常是數百）；函式後加兩行註解說明怎麼改回 BFS（只推未拜訪的點、取出第一個終點就停、不需要 `d`／`cost`）。對拍改成帶權、每個 k 都檢查；拿掉平手規則、改取最差終點、成本正負對調三種變異都會被抓到。仍 25 頁。
 
 ## 2026-12-06
 - **MinimumMeanCycle 註解**（20 → 23 行）：開頭註解改寫，`{p, q}` 為最小平均 p/q、gcd = 1、無環時 q = 0；權重可正可負；複雜度移到參數行。新增兩行「如何找出環」的提示：記錄每個 `d[k][v]` 的來源邊，從達到答案的 v（標 `// best v`）往回走 n 步，路徑上任一個環都是最佳（扣掉 μ 後無負環、該 n 步路徑是最短路，拿掉環不會更短，故環權重為 0）。DP 那行改成三行，不再把條件斷在中間。程式邏輯不變，對拍通過。完整可構造版本（另存 `par` 表）在 review 資料夾測過：20 200 組對拍、回傳的環都檢查過；稠密 n = 1000 約與原版同速，因題目少見只放提示。

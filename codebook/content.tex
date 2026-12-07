@@ -31,7 +31,9 @@
 \inputcode{Minimum Arborescence}{2_Graph/Minimum_Arborescence_fast.cpp} % test by luogu P4716, Lib-Checker Directed MST
 \inputcode{Manhattan MST}{2_Graph/ManhattanMST.cpp} % test by Lib-Checker Manhattan MST, local brute force (Prim)
 \inputcode{Bipolar Orientation}{2_Graph/BipolarOrientation.cpp} % test by local brute force (definition check on random biconnected graphs)
-\inputcode{Vizing's theorem}{2_Graph/Vizing.cpp} % test by CF 101933 G, local brute force, Lib-Checker Bipartite Edge Coloring (bip; all but worst_*: O(n * Delta) memory)
+\inputcode{Vizing's theorem}{2_Graph/Vizing.cpp} % test by CF 101933 G, local brute force
+\inputcode{Bipartite Edge Coloring}{2_Graph/BipartiteEdgeColoring.cpp} % test by Lib-Checker Bipartite Edge Coloring, local brute force
+% \inputcode{Vizing's theorem (+ bipartite)}{2_Graph/Vizing_bipartite.cpp} % backup if space runs out: replaces the two lines above (58 vs 38 + 34 lines); test by Lib-Checker Bipartite Edge Coloring, local brute force
 \inputcode{Planar Five Coloring}{2_Graph/Planar_Five_Coloring.cpp} % test by QOJ 23650 Homework Of Xenia, local brute force (random planar graphs)
 \inputcode{Chromatic Number}{2_Graph/ChromaticNumber.cpp} % test by Lib-Checker Chromatic Number, local brute force (old Minimum Clique Cover: TIOJ 1472)
 % \inputcode{Minimum Clique Cover}{2_Graph/Minimum_Clique_Cover.cpp} % replaced by Chromatic Number
@@ -52,6 +54,7 @@
 % \inputcode{Smart Pointer}{3_Data_Structure/Smart_Pointer.cpp}
 % \inputcode{LiChaoST}{3_Data_Structure/LiChaoST.cpp} % test by Library Checker Line Add Get Min
 \inputcode{Link cut tree}{3_Data_Structure/link_cut_tree.cpp} % needs N; test by Lib-Checker Dynamic Tree Vertex Add Path Sum, local brute force
+\inputcode{Incremental MST}{3_Data_Structure/IncrementalMST.cpp} % bicsi, CF blog 158509 (BottleneckTree, O(log n) amortized, proven); test by Lib-Checker Incremental Minimum Spanning Forest, local brute force (exact minimax matrix + Kruskal total, slow-loop inputs)
 \inputcode{Static Top Tree}{3_Data_Structure/StaticTopTree.cpp} % DP hooks supplied by the user; test by Lib-Checker Point Set Tree Path Composite Sum (Fixed Root), local brute force
 % \inputcode{KDTree}{3_Data_Structure/KDTree.cpp}
 % \inputcode{Range Chmin Chmax Add Range Sum}{3_Data_Structure/Range_Chmin_Chmax_Add_Range_Sum.cpp} % test by Lib-Checker Range Chmin Chmax Add Range Sum

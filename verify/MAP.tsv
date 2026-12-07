@@ -78,3 +78,4 @@ graph/chromatic_number	chromatic_number.cpp	2_Graph/ChromaticNumber.cpp
 graph/maximum_independent_set	maximum_independent_set.cpp	2_Graph/Maximum_Clique.cpp	driver finds a max clique of the complement
 graph/bipartite_edge_coloring#vizing	bipartite_edge_coloring.cpp	2_Graph/Vizing_bipartite.cpp	backup, not in the book: Vizing with the packed bipartite mode (L > 0)
 graph/bipartite_edge_coloring#dedicated	bipartite_edge_coloring_dedicated.cpp	2_Graph/BipartiteEdgeColoring.cpp	
+graph/incremental_minimum_spanning_forest	incremental_minimum_spanning_forest.cpp	3_Data_Structure/IncrementalMST.cpp	w - 1 so costs < INF; self-loops answered by the driver

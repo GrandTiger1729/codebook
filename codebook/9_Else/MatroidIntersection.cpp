@@ -1,37 +1,38 @@
 // max common independent set of matroids M1, M2 on
-// {0..n-1}; returns sel, sel[i] = 1 if i is taken.
+// {0..n-1}; returns taken, taken[i] = 0 or 1.
 // Each matroid has, for the taken set S:
 //   build(s): S = s, called once per round
-//   ind(x, y): is S - x + y independent? (x = -1: S + y)
-// O(r n^2) ind calls, r = answer size. Weighted: use
+//   can_add(y, x = -1): is S + y - x independent?
+// O(r n^2) can_add calls, r = answer size. Weighted: use
 // Bellman-Ford, cost w(x) if x in S else -w(x), ties by
 // fewer edges; round k gives the best of size k.
 template <class M1, class M2>
 vector<int> matroid_isect(int n, M1 &m1, M2 &m2) {
-  vector<int> sel(n, 0);
+  vector<int> taken(n, 0);
   while (1) {
-    m1.build(sel), m2.build(sel);
+    m1.build(taken), m2.build(taken);
+    vector<int> from(n, -2), sink(n); // -2 unseen, -1 source
     // shortest augmenting path; edges (x in S, y not in S):
-    // x -> y if m1.ind(x, y), y -> x if m2.ind(x, y)
-    vector<int> pre(n, -2), sink(n); // -2 unseen, -1 source
+    // x -> y if m1.can_add(y, x), y -> x if m2.can_add(y, x)
+    auto edge = [&](int u, int v) { // u -> v?
+      if (taken[u] == taken[v]) return false;
+      return taken[u] ? m1.can_add(v, u) : m2.can_add(u, v);
+    };
     queue<int> q;
-    FOR (y, 0, n - 1) if (!sel[y]) {
-      sink[y] = m2.ind(-1, y);
-      if (m1.ind(-1, y)) pre[y] = -1, q.push(y);
+    FOR (y, 0, n - 1) if (!taken[y]) {
+      sink[y] = m2.can_add(y);
+      if (m1.can_add(y)) from[y] = -1, q.push(y);
     }
     int t = -1;
     while (!q.empty() && t < 0) {
       int u = q.front();
       q.pop();
       if (sink[u]) t = u;
-      else FOR (v, 0, n - 1) {
-        if (pre[v] != -2 || sel[v] == sel[u]) continue;
-        if (sel[u] ? m1.ind(u, v) : m2.ind(v, u))
-          pre[v] = u, q.push(v);
-      }
+      else FOR (v, 0, n - 1) if (from[v] == -2 && edge(u, v))
+        from[v] = u, q.push(v);
     }
-    if (t < 0) return sel;
-    for (int v = t; v != -1; v = pre[v]) sel[v] ^= 1;
+    if (t < 0) return taken;
+    for (int v = t; v != -1; v = from[v]) taken[v] ^= 1;
   }
 }
 struct ColorMat { // <= cap[c] chosen of colour c
@@ -42,7 +43,7 @@ struct ColorMat { // <= cap[c] chosen of colour c
     cnt.assign(cap.size(), 0);
     FOR (i, 0, (int)s.size() - 1) if (s[i]) cnt[col[i]]++;
   }
-  bool ind(int x, int y) {
+  bool can_add(int y, int x = -1) {
     int c = cnt[col[y]];
     if (x >= 0 && col[x] == col[y]) c--;
     return c < cap[col[y]];
@@ -69,7 +70,7 @@ struct GraphMat { // chosen edges form a forest
   bool in_sub(int u, int v) { // v in subtree of u?
     return dfn[u] <= dfn[v] && dfn[v] < out[u];
   }
-  bool ind(int x, int y) {
+  bool can_add(int y, int x = -1) {
     auto [a, b] = e[y];
     if (root[a] != root[b]) return 1;
     if (x < 0) return 0;

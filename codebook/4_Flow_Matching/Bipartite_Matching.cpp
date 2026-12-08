@@ -12,11 +12,11 @@ struct Bipartite_Matching { // 0-base
   bool bfs() {
     queue<int> q;
     fill_n(dis, l + 1, -1);
-    FOR (i, 0, l - 1) if (!~mp[i]) q.push(i), dis[i] = 0;
+    FOR (i, 0, l - 1) if (mp[i] == -1) q.push(i), dis[i] = 0;
     while (!q.empty()) {
       int u = q.front();
       q.pop();
-      for (int e : G[u]) if (!~dis[mq[e]])
+      for (int e : G[u]) if (dis[mq[e]] == -1)
         q.push(mq[e]), dis[mq[e]] = dis[u] + 1;
     }
     return dis[l] != -1;
@@ -26,21 +26,15 @@ struct Bipartite_Matching { // 0-base
     fill_n(mp, l, -1), fill_n(mq, r, l);
     while (bfs()) {
       fill_n(cur, l, 0);
-      FOR (i, 0, l - 1) res += (!~mp[i] && dfs(i));
+      FOR (i, 0, l - 1) res += (mp[i] == -1 && dfs(i));
     }
     return res; // (i, mp[i] != -1)
   }
   vector<int> cover() { // Konig, call after matching()
-    vector<int> vl(l), vr(r), q, res; // L: i, R: l + e
-    FOR (i, 0, l - 1) if (!~mp[i]) vl[i] = 1, q.pb(i);
-    for (int h = 0; h < (int)q.size(); h++)
-      for (int e : G[q[h]]) if (!vr[e]) {
-        vr[e] = 1;
-        if (mq[e] != l && !vl[mq[e]])
-          vl[mq[e]] = 1, q.pb(mq[e]);
-      }
-    FOR (i, 0, l - 1) if (!vl[i]) res.pb(i);
-    FOR (e, 0, r - 1) if (vr[e]) res.pb(l + e);
+    vector<int> res; // L: i, R: l + e
+    FOR (i, 0, l - 1) if (dis[i] == -1) res.pb(i);
+    FOR (e, 0, r - 1)
+      if (mq[e] != l && dis[mq[e]] != -1) res.pb(l + e);
     return res; // complement = max independent set
   }
   void add_edge(int s, int t) { G[s].pb(t); }

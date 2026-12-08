@@ -29,6 +29,8 @@ uv venv && uv pip install colorlog          # generate.py 需要
 .venv/bin/python run.py -p scc -p two_sat   # 用題名或模版路徑篩選
 ```
 
+CI：PR 只跑 driver（含其 include）有改動的題目（`ci_select.py` 挑選），每週日與手動執行時跑全部。
+
 `-j` 預設平行跑：判定結果不受影響，但時間會膨脹（中位數約 1.8 倍），
 要看「佔 TL 幾 %」請用 `-j 1` 定案。
 

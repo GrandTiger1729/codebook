@@ -122,7 +122,7 @@
 | `6_Math/Simplex_Algorithm.cpp` | — 無對應題 | 12 000 組 vs 頂點枚舉（最佳/無界/不可行）+ 275 組對偶 | 需要外部 `MAXN`、`MAXM`、`INF` | 2026-11-18 改寫（見最後一節） |
 | `6_Math/chineseRemainder.cpp` | — 無對應題 | 724 575 組含非互質、無解、lcm 到 4e18（大 gcd、單一模數近 4e18）（**修溢位**） | 需要外部 `exgcd` | — |
 | `6_Math/fac_no_p.cpp` | `enumerative_combinatorics/binomial_coefficient` 無法驅動 | 44 960 組 vs 直接計算 | ✅ | test by luogu P4720 |
-| `6_Math/QuadraticResidue.cpp` | `number_theory/sqrt_mod` **AC** 13 筆 · 0.064s/10s (1%) | 289 050 組（p < 2000 每個 a 窮舉 + 大質數植入解） | ✅ | test by Lib-Checker Sqrt Mod, local brute force |
+| `6_Math/QuadraticResidue.cpp` | `number_theory/sqrt_mod` **AC** 13 筆 · 0.065s/10s (1%) | 289 050 組（p < 2000 每個 a 窮舉 + 大質數植入解） | ✅ | test by Lib-Checker Sqrt Mod, local brute force |
 | `6_Math/PiCount.cpp` | `number_theory/counting_primes` **AC** 31 筆 · 0.033s/5s (1%) | — | ✅ | test by luogu P7884, Lib-Checker Counting Primes |
 | `6_Math/DiscreteLog.cpp` | `number_theory/discrete_logarithm_mod` **AC** 20 筆 · 0.264s/10s (3%) | 585 220 組（m ≤ 120 窮舉 + 植入解到 1e9；443 296 組無解） | ✅ | test by Lib-Checker Discrete Logarithm |
 | `6_Math/Berlekamp-Massey.cpp` | `other/find_linear_recurrence` **AC** 18 筆 · 0.214s/5s (4%) | 經 FastLinearRecursion 的對拍（BM 的結果要能重播整段數列）；與舊版比 200 000 組任意數列（含大量 0）：長度相同、新版都能重播 | ✅ | 照 kactl 改成 `int` + `add`/`sub`/`mul`/`Pow`（2026-11-21）；test by Lib-Checker Find Linear Recurrence |
@@ -366,6 +366,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-08
+- **QuadraticResidue：`mt19937` 改成 `static`**（行數不變）：每次呼叫都 `mt19937 rng(random_device{}())`（一次 syscall + 624 個字的初始化），10⁵ 次詢問時佔掉幾乎全部時間。這是 2026-11-22 `d3a5107`（`rand()` → `mt19937`）引入的退化，當時沒重量時間，表上一直是舊的 0.064s。`sqrt_mod` 最慢 2.069s → 0.065s（`-j 1`），單一測資 1.56s → 0.035s。對拍、`sqrt_mod`、`sqrt_of_formal_power_series` 都 AC。
 - **Library Checker 進 CI**（`.github/workflows/library-checker.yml`、`verify/ci_select.py`）：PR 只跑「driver 或它 include（遞迴）的檔案有改動、或 MAP.tsv 該列有改」的題目；改到 `run.py`、`ci_select.py`、LC submodule 或這個 workflow 時跑全部。每週日 02:00（台灣時間）與 Actions 頁手動執行跑全部 76 題。只有 WA／RE／CE／測資生成失敗／超過 run.py 硬上限（3 倍 TL）會讓 job 失敗，時間只列出不判定（共用 runner 不穩）。改到的模板若沒有任何 LC driver include，在 job summary 列出，不顯示成全綠。測資不快取（約 5 GB）。stress job 不變。本地測過挑選：改 PalTree + SCC → `eertree`、`scc`、`two_sat` 3 題（3/3 AC）；改 SW-mincut → 0 題並列為無 LC 覆蓋；改 `mod_helpers.h` → 12 題；改 `run.py` → 全部；只改 MAP.tsv 一列 → 該題。
 
 ## 2026-12-07

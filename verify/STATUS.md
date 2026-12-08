@@ -71,14 +71,14 @@
 
 | 模版 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|
-| `4_Flow_Matching/Bipartite_Matching.cpp` | `graph/bipartitematching` **AC** 44 筆 · 0.516s/5s (10%) | 30 000 組 L, R ≤ 6（含重邊）：`matching()` vs bitmask DP；`cover()` vs 2^(L+R) 窮舉 | 需要外部 `N` | test by Lib-Checker Matching on Bipartite Graph; cover() by local brute force |
+| `4_Flow_Matching/Bipartite_Matching.cpp` | `graph/bipartitematching` **AC** 44 筆 · 0.516s/5s (10%) | 30 000 組 L, R ≤ 6（含重邊）：`matching()` vs bitmask DP；`cover()` vs 2^(L+R) 窮舉 | 需要外部 `N` | test by Lib-Checker Matching on Bipartite Graph; cover() by local brute force；2026-12-07 `cover()` 改用最後一次 `bfs()` 的 `dis` |
 | `4_Flow_Matching/Kuhn_Munkres.cpp` | `graph/assignment` **AC** 14 筆 · 0.165s/5s (3%) | 20 000 組 n ≤ m ≤ 7 vs 窮舉（12 545 組矩形 n < m、6 666 組 perfect 模式含負權） | 需要外部 `N` | test by CF 101239 C (World Finals' problem), Lib-Checker Assignment Problem |
 | `4_Flow_Matching/MincostMaxflow.cpp` | `graph/assignment#mcmf` **AC** 14 筆 · 1.417s/5s (28%) | 4 000 組 n ≤ 8、m ≤ 20 vs SPFA 最短路增廣（1 545 組負權、走 setpi；同一物件重複 `init`）（**修 bug**：`par[s]` 沒重設，重用物件會沿舊邊回溯）；負環：Flow Models 的「先把負邊流滿」歸約，20 000 組 vs 窮舉所有整數流（任意流量 / 最大流兩種） | 需要外部 `N` | test by Lib-Checker Assignment Problem, local stress vs SPFA reference |
 | `4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp` | `graph/general_matching` **AC** 12 筆 · 0.008s/5s (0%) | — | ✅ | test by Library Checker Matching on General Graph |
 | `4_Flow_Matching/Maximum_Weight_Matching.cpp` | `graph/general_weighted_matching` **AC** 24 筆 · 0.315s/5s (6%) | 30 000 組 n ≤ 12 vs 位元 DP（權重 1–3 多平手、1–1000） | ✅ | test by Library Checker General Weighted Matching |
 | `4_Flow_Matching/SW-mincut.cpp` | — 無對應題 | 30 000 組 n≤11 vs 2^n 枚舉 | ✅ | — |
 | `4_Flow_Matching/BoundedFlow.cpp` | — 無對應題 | 30 000 組 vs 枚舉整數流（可行/最大/最小，流量可為負）（`init` 補清匯點只是清理，不影響答案） | 需要外部 `N`、`INF` | Maximum boundedflow test by LOJ 116; Minimum boundedflow test by LOJ 117; Dinic test by NTUJ 184; local brute force (flows of either sign)；2026-11-25 縮短（80 → 67 行，行為與速度不變） |
-| `4_Flow_Matching/Gomory_Hu_tree.cpp` | — 無對應題 | 6 000 組 n≤8，全點對 min cut（**修越界**） | 需要外部 `MaxFlow` | test by LOJ 2042 |
+| `4_Flow_Matching/Gomory_Hu_tree.cpp` | — 無對應題 | 6 000 組 n≤8，全點對 min cut（**修越界**）；拿掉流量重設的變異會被抓到 | 需要 BoundedFlow | test by LOJ 2042；2026-12-07 改用 BoundedFlow |
 | `4_Flow_Matching/MinCostCirculation.cpp` | `graph/min_cost_b_flow` 無法驅動 | 23 000 組（含負環）vs 枚舉 / cycle-cancelling | 需要外部 `N` | test by uoj 487 |
 
 ## String
@@ -378,6 +378,10 @@
 - **matroid_isect 的 BFS 改寫**（只改寫法，演算法不變）：佇列改成 `queue<int>`（原本 `vector` + 頭指標 `h` 是 Claude 寫的，不是本書習慣）；起點與終點在同一個迴圈算好（`sink[]`，每輪多 n 次 oracle 呼叫）；「只在 S 內外之間連邊」拆成一個 `continue`；拿掉 `break`；兩行註解寫出交換圖的邊與「取最短路」。對拍 3 000 組通過，V = 1000、m = 5000 答案相同。仍 25 頁。
 - **擬陣介面 `ind(x, y)` 改名 `can_add(y, x = -1)`**（**介面改變**，行數不變）：「加入 y、移除 x 後是否獨立」；只加入 y 寫成 `can_add(y)`，不必再傳 -1。邊的規則兩種方向參數順序一致（`x -> y` 問 `m1.can_add(y, x)`，`y -> x` 問 `m2.can_add(y, x)`）。`ColorMat`、`GraphMat` 一起改；`matroid_isect` 的 `sel` 改名 `taken`、`pre` 改名 `from`；交換圖的邊抽成 `edge(u, v)` lambda（只判斷邊，不含 BFS 的「未拜訪」），改寫成帶權版時 Bellman-Ford 可直接沿用；`10_Theorem/Matroid.tex` 拿掉重複的介面說明（程式碼開頭已有），只留「xor basis 與連通性沒有現成 struct，自己寫 `build` 和 `can_add`」。對拍 3 000 組通過，仍 25 頁。
 - **Matroid Intersection 改成帶權版**（**介面改變**：`matroid_isect(n, m1, m2, w, k = INT_MAX)`）：回傳大小 k（預設最大）中權重最大的共同獨立集；不帶權傳 `w = 0`。BFS 換成 SPFA，`d = (cost, #edges)`，元素成本 `taken ? w : -w`，取 `d` 最小的終點；`edge`、`from`、`sink`、`taken`、`can_add` 不變。平手時取邊數少的路徑是必要的：拿掉這個平手規則，對拍會得到不合法的集合。動機：NTU PK 2019 A（Cool Problem，恰好 k0、k1 條顏色 0、1 的最小生成樹）需要帶權，手改 BFS 容易漏掉平手規則。代價：不帶權時不能在第一個終點停下，V = 200、m = 2000 由 0.01s 變 1.4s，V = 1000、m = 5000 由 0.8s 變 43s（題目的 n 通常是數百）；函式後加兩行註解說明怎麼改回 BFS（只推未拜訪的點、取出第一個終點就停、不需要 `d`／`cost`）。對拍改成帶權、每個 k 都檢查；拿掉平手規則、改取最差終點、成本正負對調三種變異都會被抓到。仍 25 頁。
+- **Bipartite Matching `cover()` 改用 `dis`**（51 → 45 行，介面不變）：不再另外 BFS，直接用 `matching()` 最後一次失敗的 `bfs()` 留下的 `dis`：覆蓋 = `dis[i] == -1` 的左點 + `mq[e] != l && dis[mq[e]] != -1` 的右點（未匹配右點明寫排除，不靠 `dis[l] = -1`）。2026-11-26 曾因依賴 `bfs()` 走完全部可達點而撤回，這次採用；以後改 `bfs()`（例如提早停）要一起改 `cover()`。對拍 30 000 組通過。
+- **版面：BoundedFlow 移到 SW-mincut 前**（只改 `content.tex` 順序）：原本有三個標題落在欄底、程式從下一欄開始（4.8 Gomory Hu tree、PiCount、8.14 Half plane intersection）；這一個交換讓三個都消失，仍 25 頁。Gomory Hu 仍在 BoundedFlow（Dinic）之後。在 `\inputcode` 加 `\needspace` 一律避免會變 26 頁，不採用。
+- **Gomory Hu tree 改用書上的 BoundedFlow**（11 → 11 行，**介面改變**）：舊版用 `MaxFlow Dinic`、`Dinic.reset()`、外部 `add_edge(u, v, w)` 與 `g[MAXN]`，都只在書外的 `Dinic.cpp`（content.tex 已註解掉）或要使用者自備。新版 `GomoryHu(BoundedFlow &f, int n)` 回傳 n − 1 條樹邊 `{u, v, cut}`；每次 maxflow 前把所有 `e.flow` 歸零（取代 `reset()`，所以不能有 lcap）；`g` 改成區域 vector，不需要 `MAXN`。無向邊要 `add_edge` 兩個方向。對拍改用 BoundedFlow（`N = 8 + 3`，BoundedFlow 用到 [0, n + 2]），6 000 組通過；拿掉歸零那行的變異會被抓到。多一行會變 26 頁，所以兩個宣告併成一行、回傳格式寫進開頭註解。
+- **Bipartite Matching、Gomory Hu tree：`~x` / `!~x` 改成 `x != -1` / `x == -1`**：抄寫時漏掉 `~` 仍可編譯、答案悄悄錯；`g++ -O2` 兩種寫法產生相同指令（`cmp $-1`），沒有速度差。只改這次分支動到的兩個模板；其他模板（BoundedFlow、KM、ModMin、HPI 兩個、Mo's On Tree 等）維持原寫法。對拍通過，仍 25 頁。
 
 ## 2026-12-06
 - **MinimumMeanCycle 註解**（20 → 23 行）：開頭註解改寫，`{p, q}` 為最小平均 p/q、gcd = 1、無環時 q = 0；權重可正可負；複雜度移到參數行。新增兩行「如何找出環」的提示：記錄每個 `d[k][v]` 的來源邊，從達到答案的 v（標 `// best v`）往回走 n 步，路徑上任一個環都是最佳（扣掉 μ 後無負環、該 n 步路徑是最短路，拿掉環不會更短，故環權重為 0）。DP 那行改成三行，不再把條件斷在中間。程式邏輯不變，對拍通過。完整可構造版本（另存 `par` 表）在 review 資料夾測過：20 200 組對拍、回傳的環都檢查過；稠密 n = 1000 約與原版同速，因題目少見只放提示。

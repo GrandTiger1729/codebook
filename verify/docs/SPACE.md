@@ -5,10 +5,6 @@ PDF 上限 25 頁。下面是試過、量過但**還沒採用**的省行方法�
 
 ## 改寫（行為不變，已有測試可驗）
 
-- **Bipartite Matching `cover()`**（−7 行）：不另外 BFS，直接用 `matching()` 最後一次失敗的 `bfs()` 留下的 `dis`。
-  König 覆蓋 = `!~dis[i]` 的左點 + `~dis[mq[e]]` 的右點（未匹配右點 `mq[e] = l`，`dis[l] = -1` 自動排除）。
-  2026-11-26 做過、對拍與 Lib-Checker 都過，但**撤回**：`cover()` 會依賴 `bfs()` 走完全部可達點、且不提早停；
-  以後若改 `bfs()` 會悄悄壞掉。要用的話建議寫成 `mq[e] != l && ~dis[mq[e]]`，別靠哨兵。
 - **Mo's Algorithm On Tree 開頭註解**（−6 行）：8 行的 `/* ... */` 改成兩行
   `// needs LCA, dfs with in[u] = dft++, out[u] = dft++,` / `// ord[in[u]] = ord[out[u]] = u, bitset<MAXN> inset`。
 

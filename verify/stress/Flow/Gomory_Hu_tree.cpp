@@ -1,10 +1,9 @@
 #include "prelude.h"
 #include "stress.h"
-const int MAXN = 8, INF = 1e9; // tight on purpose: n reaches MAXN
-#include "4_Flow_Matching/Dinic.cpp" // commented out of content.tex; supplies MaxFlow
-vector<array<int, 3>> tree;
-void add_edge(int u, int v, int w) { tree.push_back({u, v, w}); } // the tree edge the template emits
+const int N = 8 + 3, INF = 1e9; // tight on purpose: BoundedFlow uses [0, n + 2]
+#include "4_Flow_Matching/BoundedFlow.cpp"
 #include "4_Flow_Matching/Gomory_Hu_tree.cpp"
+BoundedFlow Dinic;
 
 int main() {
   int cases = 0;
@@ -18,8 +17,7 @@ int main() {
       w[u][v] += c, w[v][u] += c;
       Dinic.add_edge(u, v, c), Dinic.add_edge(v, u, c); // undirected
     }
-    tree.clear();
-    GomoryHu(n);
+    auto tree = GomoryHu(Dinic, n);
     assert((int)tree.size() == n - 1);
     // brute min cut for every pair
     vector<vector<int>> cut(n, vector<int>(n, INT_MAX));

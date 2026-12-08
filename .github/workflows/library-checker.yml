@@ -1,0 +1,42 @@
+name: Library Checker
+on:
+  pull_request: # only the problems whose drivers include a changed file
+  schedule:
+    - cron: "0 18 * * 6" # every problem, Sunday 02:00 Taiwan time
+  workflow_dispatch: # every problem, from the Actions tab
+concurrency:
+  group: library-checker-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true # verify/library-checker-problems
+          fetch-depth: 0 # ci_select.py diffs against the base branch
+      - name: Pick problems
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 verify/ci_select.py "origin/${{ github.base_ref }}" sel.tsv note.md
+          else
+            cp verify/MAP.tsv sel.tsv
+            echo "## Library Checker: every problem (${{ github.event_name }})" > note.md
+          fi
+          cat note.md >> "$GITHUB_STEP_SUMMARY"
+          echo "n=$(grep -vc '^#' sel.tsv)" >> "$GITHUB_OUTPUT"
+      - name: Python for generate.py
+        if: steps.pick.outputs.n != '0'
+        run: python3 -m venv verify/.venv && verify/.venv/bin/pip install -q colorlog
+      # Fails on WA, RE, CE, data that does not generate, or a run past
+      # run.py's hard limit (3x TL); times are reported, never judged.
+      - name: Run
+        if: steps.pick.outputs.n != '0'
+        run: python3 verify/run.py --all --map sel.tsv -o RESULT.md
+      - name: Results to the summary
+        if: always() && steps.pick.outputs.n != '0'
+        run: cat RESULT.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

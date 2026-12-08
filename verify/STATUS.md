@@ -365,6 +365,9 @@
 - **Segment Tree Beats**：新增純文字筆記（節點要維護什麼、chmin 三種情況、合併、tag 順序、複雜度），程式碼不放進書。
 - **Centroid Decomposition**：移出書（comment out）。
 
+## 2026-12-08
+- **Library Checker 進 CI**（`.github/workflows/library-checker.yml`、`verify/ci_select.py`）：PR 只跑「driver 或它 include（遞迴）的檔案有改動、或 MAP.tsv 該列有改」的題目；改到 `run.py`、`ci_select.py`、LC submodule 或這個 workflow 時跑全部。每週日 02:00（台灣時間）與 Actions 頁手動執行跑全部 76 題。只有 WA／RE／CE／測資生成失敗／超過 run.py 硬上限（3 倍 TL）會讓 job 失敗，時間只列出不判定（共用 runner 不穩）。改到的模板若沒有任何 LC driver include，在 job summary 列出，不顯示成全綠。測資不快取（約 5 GB）。stress job 不變。本地測過挑選：改 PalTree + SCC → `eertree`、`scc`、`two_sat` 3 題（3/3 AC）；改 SW-mincut → 0 題並列為無 LC 覆蓋；改 `mod_helpers.h` → 12 題；改 `run.py` → 全部；只改 MAP.tsv 一列 → 該題。
+
 ## 2026-12-07
 - **Minimum Enclosing Circle 註明精度**：結尾註解加上 `|coord| <= 1e9: error ~1e-7`（不多佔行）。量測：點集中在 (OFF, OFF) 附近、範圍 1～1000，各 3 000 組對 long double 暴力：OFF = 1e9 時半徑誤差最多 7.4e-8、點在圓外最多 1.5e-7，仍在一般 1e-6 容許內；OFF = 1e11 時達 1e-5。先減 p[0] 再加回可讓半徑幾乎精確，但圓心加回絕對座標後在 1e9 仍只有約 1e-7 的精度，且 `circenter` 本來就以 a 為原點計算，故程式不改。
 - **頁首左右對調**（比賽規定）：隊名移到左邊、頁碼移到右邊。仍為 25 頁。

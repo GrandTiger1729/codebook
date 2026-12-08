@@ -47,7 +47,7 @@
 | `2_Graph/Vizing_bipartite.cpp`（不在書中，備用） | `graph/bipartite_edge_coloring#vizing` **AC** 26 筆 · 0.265s/10s (3%) | 2 萬組一般圖、2 萬組二分圖、2 萬組二分多重圖（`L` 給左側大小），合法著色、一般 ≤ Δ+1 色、二分 ≤ Δ 色 | ✅ | 2026-12-07：Vizing 加上打包後的二分模式，空間不夠時用它取代 Vizing + BipartiteEdgeColoring |
 | `2_Graph/BipartiteEdgeColoring.cpp` | `graph/bipartite_edge_coloring#dedicated` **AC** 26 筆 · 0.064s/10s (1%)（含 Vizing `bip` 過不了的 `worst` 三筆） | 20 萬組二分多重圖 L, R ≤ 7（16 萬組有重邊）：合法著色且顏色 < Δ；5 個變異都抓得到；另測 m = 1e5 的長路徑輸入（從中間往兩端長的路徑／環、DFS/BFS 序的樹、接起來的路徑、m²/8 的攻擊順序）都 ≤ 0.06s | ✅ | 2026-12-07 加入 |
 | `2_Graph/Planar_Five_Coloring.cpp` | — 無對應題 | n ≤ 6 的所有圖 + 20 萬張 n ≤ 9 稠密圖（有回傳就要合法，n ≤ 6 只有 K6 卡住）；4 000 張三角剖分類 + 6 000 張隨機點直線平面圖（含度數 ≥ 12 的中心點、隨機刪邊、打亂編號），不可卡住且合法；另用 `.pre.sh` 產生插入檢查的版本，驗證佇列不變量（`deg` 正確、可刪的點都在佇列中）58 萬次。6 個植入錯誤都抓得到 | ✅ | 2026-12-05 加入, test by QOJ 23650 Homework Of Xenia（2025 ICPC Moscow Regional；隊友提交 3601720 AC）, local brute force (random planar graphs) |
-| `2_Graph/ChromaticNumber.cpp` | `graph/chromatic_number` **AC** 26 筆 · 0.008s/10s (0%) | 3 000 組 n≤14 vs 子集 DP | 需要外部 `N`（`n ≤ N`） | 舊版 Minimum Clique Cover test by TIOJ 1472 |
+| `2_Graph/ChromaticNumber.cpp` | `graph/chromatic_number` **AC** 28 筆 · 0.008s/10s (0%) | 3 000 組 n≤14 vs 子集 DP | 需要外部 `N`（`n ≤ N`） | 舊版 Minimum Clique Cover test by TIOJ 1472 |
 | `2_Graph/NumberofMaximalClique.cpp` | — 無對應題 | 4 000 組 n≤15 精確 + Moon–Moser n≤45 精確 | 需要外部 `N`（`N % 64 == 0` 最快）；要 popcnt | test by local brute force (old version: POJ 2989) |
 | `2_Graph/C3C4.cpp` | `graph/enumerate_triangles` **AC** 17 筆 · 0.164s/5s (3%) | 30 000 張隨機圖 vs 暴力（247 994 個三角形各回報恰一次、973 727 個四環）+ 星狀圖加團 n=2·10⁵ 的複雜度檢查 | 需要外部 `N`；先呼叫 `build(n)` | 2026-09-30 加入；`C3(n, f)` 對每個三角形呼叫 `f(a, b, c)`，`C4(n)` 回傳四環數 |
 
@@ -113,7 +113,7 @@
 | `6_Math/Gaussian_gcd.cpp` | `number_theory/gcd_of_gaussian_integers` **AC** 12 筆 · 0.115s/5s (2%)<br>`number_theory/two_square_sum` **AC** 38 筆 · 0.065s/5s (1%) | 小座標 2 000 組：整除兩者且範數等於窮舉的最大公因數；大座標（到 1e18）2 萬組 $a = hx, b = hy$：$h \mid g$；兩平方：$p \equiv 1 \pmod 4$ 質數到 $4 \cdot 10^{18}$ 共 6 000 個，$N(\gcd(p, c+i)) = p$ | ✅ | test by Lib-Checker GCD of Gaussian Integers, Represent A Number As Two Square Sum |
 | `6_Math/NimProduct.cpp` | `number_theory/nim_product_64` **AC** 10 筆 · 0.365s/10s (4%) | Turning Corners 32×32 的 SG 暴力表（Tartan）、2 萬組 64 位元隨機值的體公理（交換、結合、對 xor 分配、a^(2^64−1) = 1） | ✅ | 2026-11-17 加入 |
 | `6_Math/Josephus.cpp` | — 無對應題 | n ≤ 300、k ≤ 400 vs 模擬；n ≤ 1e7 vs O(n) 遞迴；n 到 1e18（k ≤ 1000）vs 獨立實作與 k = 2 公式，共 123 300 組 | k > n 時遞迴深 n：n ≈ 3e5 會爆棧 | 2026-11-17 加入 |
-| `6_Math/Miller_Rabin.cpp` | `number_theory/factorize` **AC** 31 筆 · 1.167s/10s (12%)<br>`number_theory/primality_test` **AC** 12 筆 · 0.265s/5s (5%) | 經 Pollard_Rho 的對拍（每個因數都要通過 `prime()`） | ✅ | test by NTUJ 1237, Lib-Checker Primality Test |
+| `6_Math/Miller_Rabin.cpp` | `number_theory/factorize` **AC** 31 筆 · 1.167s/10s (12%)<br>`number_theory/primality_test` **AC** 13 筆 · 0.316s/5s (6%) | 經 Pollard_Rho 的對拍（每個因數都要通過 `prime()`） | ✅ | test by NTUJ 1237, Lib-Checker Primality Test |
 | `6_Math/Linear_Equations.cpp` | `linear_algebra/system_of_linear_equations` **AC** 27 筆 · 0.265s/5s (5%) | 有理數、modint 各 3 000 組，驗 A·sol = b 且 basis 在核空間（1 239 + 1 322 組無解） | 需要外部 `MAXN` 與域型別 `T` | test by Lib-Checker System of Linear Equations (modint), local brute force (fraction) |
 | `6_Math/DeterminantAnyMod.cpp` | `linear_algebra/matrix_det_arbitrary_mod` **AC** 20 筆 · 0.165s/5s (3%)<br>`linear_algebra/matrix_det` **AC** 25 筆 · 0.165s/5s (3%) | — | ✅ | 2026-11-17 收進書（原 `Determinant.cpp` 改寫：回傳行列式而非交換次數，m 任意） |
 | `6_Math/CharPoly.cpp`（不在書中） | `linear_algebra/characteristic_polynomial` **AC** 28 筆 · 0.265s/10s (3%) | — | ✅ | 2026-11-17 加入（Hessenberg，O(n³)）；2026-11-21 拿出書（ICPC 少用：$A^k$ 用 BM、$\det(A+xB)$ 用插值） |
@@ -148,7 +148,7 @@
 | `8_Geometry/PointSegDist.cpp` | — 無對應題 | 400 000 組 vs long double 投影 | ✅ | test by aizu oj CGL_2_D |
 | `8_Geometry/Heart.cpp` | `geo/minimum_enclosing_circle` **AC** 25 筆 · 0.033s/5s (1%) | 294 534 個三角形（外心/內心/重心/垂心性質） | ✅ | circenter test by Lib-Checker Minimum Enclosing Circle |
 | `8_Geometry/point_in_circle.cpp` | — 無對應題 | 686 947 組，exact `__int128` 參考，含 |coord| ≤ 1e9 與恰好共圓（p 須 CCW） | ✅ | — |
-| `8_Geometry/Convex_hull.cpp` | `geo/static_convex_hull` **AC** 25 筆 · 0.168s/5s (3%) | — | ✅ | test by Zerojudge b398, Lib-Checker Static Convex Hull；2026-11-24 拿出書（版面），Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`；2026-12-06 改成回傳 `vector`；2026-12-07 放回書中 |
+| `8_Geometry/Convex_hull.cpp` | `geo/static_convex_hull` **AC** 27 筆 · 0.118s/5s (2%) | — | ✅ | test by Zerojudge b398, Lib-Checker Static Convex Hull；2026-11-24 拿出書（版面），Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`；2026-12-06 改成回傳 `vector`；2026-12-07 放回書中 |
 | `8_Geometry/FarthestPair.cpp` | `geo/furthest_pair` **AC** 46 筆 · 0.366s/5s (7%) | 29 975 個凸包（座標到 1e9、含共線）vs O(n²) | 需要外部 `pll` primitives | 2026-11-17 加入（旋轉卡尺）；2026-12-06 起 `hull()` 對同一點回傳 `{p}`，driver 不再先去重 |
 | `8_Geometry/PointInConvex.cpp` | — 無對應題 | 1 988 萬筆查詢（不可有共線頂點），含 |coord| ≤ 1e9、凸包到 95 786 點 | ✅ | test by CF 104114 B, CF 101242 J (World Finals' problem) |
 | `8_Geometry/minDistOfTwoConvex.cpp`（不在書中） | — 無對應題 | 40 000 組 vs exact 相交判斷 + long double 點到線段距離（17 927 組相交／相接、22 687 組有一邊是點或線段），含 |coord| ≤ 5e8；6 個變異抓到 5 個（剩下的等價） | 需要外部 `Minkowski`、`PointInConvex`；|coord| ≤ 5e8 | 2026-12-06 修：原本是 `pdd` 版，跟 `pll` 的 Minkowski 不相容，編譯不過 |
@@ -367,6 +367,7 @@
 
 ## 2026-12-08
 - **QuadraticResidue：`mt19937` 改成 `static`**（行數不變）：每次呼叫都 `mt19937 rng(random_device{}())`（一次 syscall + 624 個字的初始化），10⁵ 次詢問時佔掉幾乎全部時間。這是 2026-11-22 `d3a5107`（`rand()` → `mt19937`）引入的退化，當時沒重量時間，表上一直是舊的 0.064s。`sqrt_mod` 最慢 2.069s → 0.065s（`-j 1`），單一測資 1.56s → 0.035s。對拍、`sqrt_mod`、`sqrt_of_formal_power_series` 都 AC。
+- **Library Checker 更新到上游最新**（submodule `04c8de37` 2026-07-07 → `6a94d97d` 2026-12-01，58 個 commit）：我們測的題目中有 4 題變動——`static_convex_hull` 加 near-collinear、small-determinant 測資（25 → 27 筆）、`chromatic_number` 加 `line`、`matching_issue1431`（26 → 28）、`primality_test` 加 `many_liars`（12 → 13）、`two_edge_connected_components` 只修 generator。全部 76 題重跑 AC（4 列無 driver 照舊 BLOCKED）；這 3 題的時間以 `-j 1` 重量。
 - **Library Checker 進 CI**（`.github/workflows/library-checker.yml`、`verify/ci_select.py`）：PR 只跑「driver 或它 include（遞迴）的檔案有改動、或 MAP.tsv 該列有改」的題目；改到 `run.py`、`ci_select.py`、LC submodule 或這個 workflow 時跑全部。每週日 02:00（台灣時間）與 Actions 頁手動執行跑全部 76 題。只有 WA／RE／CE／測資生成失敗／超過 run.py 硬上限（3 倍 TL）會讓 job 失敗，時間只列出不判定（共用 runner 不穩）。改到的模板若沒有任何 LC driver include，在 job summary 列出，不顯示成全綠。測資不快取（約 5 GB）。stress job 不變。本地測過挑選：改 PalTree + SCC → `eertree`、`scc`、`two_sat` 3 題（3/3 AC）；改 SW-mincut → 0 題並列為無 LC 覆蓋；改 `mod_helpers.h` → 12 題；改 `run.py` → 全部；只改 MAP.tsv 一列 → 該題。
 
 ## 2026-12-07

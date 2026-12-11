@@ -1,6 +1,6 @@
 # verify
 
-codebook 的測試。現況（每份模版測了什麼、結果）在 `STATUS.md`。
+codebook 的測試。現況（每份模版測了什麼、結果）在 `STATUS.md`。`make_note.py` 由它產生每個項目的用途與測試狀態說明（`pdf/note.pdf`）。
 
 ## 本地對拍：`stress/`
 

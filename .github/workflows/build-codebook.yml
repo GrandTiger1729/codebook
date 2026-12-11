@@ -52,10 +52,3 @@ jobs:
             -f sha="$GITHUB_SHA" -F force=true
           gh release upload latest codebook/codebook.pdf --clobber
           gh release edit latest --notes "Built from the latest commit on master ($GITHUB_SHA)."
-
-  stress:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7 # no submodules: stress tests need no LC data
-      - name: Local stress tests (ASan + UBSan + _GLIBCXX_DEBUG)
-        run: verify/stress/run.sh

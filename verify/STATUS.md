@@ -367,6 +367,7 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-11
+- **本地對拍移出 Build Codebook**：新的 `stress-tests.yml`，PR 只跑 include（遞迴，含 `.pre.sh` 讀的模版）到改動檔案的測試（`verify/stress_select.py`），每週日與手動跑全部；push 到 master 只建 PDF、發 release。
 - **STATUS.md 加「用途」欄**：每份模版一句話說明什麼情況該用它（只改這份文件）。
 - **`make_note.py`**：依書中順序產生 codebook note（`pdf/note.pdf`，NTU ICPC 2026 自我審查用）：用途取自「用途」欄，測試狀態取自本表與 content.tex 的 test by；腳本、筆記、定理另寫在腳本裡。
 - **開頭與「總計」更新**：開頭那行停在 2026-10-01（77 個對拍、14 個 bug），改成指向「總計」；總計重數（以 content.tex 沒註解掉的為準）：收錄 114 → 116、LC AC 54 → 59、本地對拍 92 → 102、stress 檔 98 → 112。

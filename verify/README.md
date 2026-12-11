@@ -5,7 +5,7 @@ codebook 的測試。現況（每份模版測了什麼、結果）在 `STATUS.md
 ## 本地對拍：`stress/`
 
 kactl 式：每個檔案是一個 `main` + `assert`，當場隨機生成（固定種子 1729）並和暴力解比對。
-不需要任何測資檔，CI 每個 PR 都會跑。
+不需要任何測資檔。CI：PR 只跑 include 到改動檔案的測試（`stress_select.py` 挑選），每週日與手動執行時跑全部；push 到 master 不跑。
 
 ```sh
 verify/stress/run.sh                        # 全部，ASan + UBSan + _GLIBCXX_DEBUG

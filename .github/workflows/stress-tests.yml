@@ -1,0 +1,35 @@
+name: Stress Tests
+on:
+  pull_request: # only the tests that include a changed file
+  schedule:
+    - cron: "0 18 * * 6" # every test, Sunday 02:00 Taiwan time
+  workflow_dispatch: # every test, from the Actions tab
+concurrency:
+  group: stress-tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # no submodules: stress tests need no LC data
+        with:
+          fetch-depth: 0 # stress_select.py diffs against the base branch
+      - name: Pick tests
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 -B verify/stress_select.py "origin/${{ github.base_ref }}" > sel.txt
+            echo "## Stress tests: $(wc -l < sel.txt) affected by this PR" >> "$GITHUB_STEP_SUMMARY"
+          else
+            (cd verify/stress && ls */*.cpp) > sel.txt
+            echo "## Stress tests: every test (${{ github.event_name }})" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          sed 's/^/- `/; s/$/`/' sel.txt >> "$GITHUB_STEP_SUMMARY"
+          echo "n=$(wc -l < sel.txt)" >> "$GITHUB_OUTPUT"
+      - name: Local stress tests (ASan + UBSan + _GLIBCXX_DEBUG)
+        if: steps.pick.outputs.n != '0'
+        run: |
+          mapfile -t tests < sel.txt
+          verify/stress/run.sh "${tests[@]}"

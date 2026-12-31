@@ -1,49 +1,33 @@
-struct Matching { // 0-base
-  queue<int> q; int n;
-  vector<int> fa, s, vis, pre, match;
+struct Matching { // 0-base, O(n^3 + nm)
+  int n; vector<int> match, ex, ey;
   vector<vector<int>> G;
-  int Find(int u)
-  { return u == fa[u] ? u : fa[u] = Find(fa[u]); }
-  int LCA(int x, int y) {
-    static int tk = 0; tk++; x = Find(x); y = Find(y);
-    for (;; swap(x, y)) if (x != n) {
-      if (vis[x] == tk) return x;
-      vis[x] = tk;
-      x = Find(pre[match[x]]);
-    }
-  }
-  void Blossom(int x, int y, int l) {
-    for (; Find(x) != l; x = pre[y]) {
-      pre[x] = y, y = match[x];
-      if (s[y] == 1) q.push(y), s[y] = 0;
-      for (int z: {x, y}) if (fa[z] == z) fa[z] = l;
-    }
-  }
-  bool Bfs(int r) {
-    iota(fa.begin(), fa.end(), 0);
-    fill(s.begin(), s.end(), -1);
-    q = queue<int>(); q.push(r); s[r] = 0;
-    for (; !q.empty(); q.pop()) {
-      for (int x = q.front(); int u : G[x])
-        if (s[u] == -1) {
-          if (pre[u] = x, s[u] = 1, match[u] == n) {
-            for (int a = u, b = x, last;
-                b != n; a = last, b = pre[a])
-              last = match[b], match[b] = a, match[a] = b;
-            return true;
-          }
-          q.push(match[u]); s[match[u]] = 0;
-        } else if (!s[u] && Find(u) != Find(x)) {
-          int l = LCA(u, x);
-          Blossom(x, u, l); Blossom(u, x, l);
-        }
-    }
-    return false;
-  }
-  Matching(int _n) : n(_n), fa(n + 1), s(n + 1),
-    vis(n + 1), pre(n + 1, n), match(n + 1, n), G(n) {}
+  Matching(int _n) : n(_n), match(n + 1, n), ex(n), ey(n),
+    G(n) {}
   void add_edge(int u, int v)
   { G[u].pb(v), G[v].pb(u); }
+  void flip(int x, int y) {
+    int z = exchange(match[x], y);
+    if (match[z] == x)
+      flip(ex[x], ey[x]), flip(ey[x], ex[x]);
+  }
+  bool Bfs(int r) {
+    vector<int> bl(n + 1), q{-1, r};
+    bl[r] = 1;
+    for (int i = 1; i < (int)q.size(); i++)
+      for (int x = q[i]; int y : G[x])
+        while (bl[y] ? bl[x] != bl[y] : !bl[match[y]]) {
+          int k = bl[y] ? max(bl[x], bl[y]) : 0;
+          int u = k ? q[k] : y, z = match[u];
+          if (z == n) {
+            flip(x, y), match[y] = x;
+            return true;
+          }
+          ex[z] = x, ey[z] = y;
+          bl[z] = k ? k : (int)q.size(), q.pb(z);
+          if (k) replace(bl.begin(), bl.end(), k, bl[ex[u]]);
+        }
+    return false;
+  }
   int solve() {
     int ans = 0;
     FOR (x, 0, n - 1) if (match[x] == n) ans += Bfs(x);

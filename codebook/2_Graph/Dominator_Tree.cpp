@@ -1,42 +1,35 @@
 struct DominatorTree { // 1-base, need adj
   int n, dfcnt = 0;
   vector<int> dfn, idom; // idom[v]: 0 for root / unreached
-  vector<int> id, pa, semi, best; // index: dfn
+  vector<int> id{0}, pa, semi, best;
+  vector<vector<int>> rG, bkt;
   DominatorTree() {}
   DominatorTree(int n) : n(n), dfn(n + 1), idom(dfn),
-    id(dfn), pa(dfn), semi(dfn), best(dfn) {}
+    pa(dfn), semi(dfn), best(dfn), rG(n + 1), bkt(n + 1) {}
   void dfs(int u) {
-    id[dfn[u] = ++dfcnt] = u;
-    for (int v : adj[u])
-      if (!dfn[v]) dfs(v), pa[dfn[v]] = dfn[u];
+    id.pb(u), dfn[u] = semi[u] = ++dfcnt, best[u] = u;
+    for (int v : adj[u]) {
+      rG[v].pb(u);
+      if (!dfn[v]) pa[v] = u, dfs(v);
+    }
   }
-  int find(int y, int x) {
-    if (y <= x) return y;
-    int tmp = find(pa[y], x);
-    if (semi[best[y]] > semi[best[pa[y]]])
-      best[y] = best[pa[y]];
-    return pa[y] = tmp;
+  int find(int x) {
+    if (dfn[pa[x]] > dfcnt) {
+      int v = find(pa[x]);
+      if (semi[v] < semi[best[x]]) best[x] = v;
+      pa[x] = pa[pa[x]];
+    }
+    return best[x];
   }
   void work(int root) {
-    vector<int> dom(n + 1); // idom, index and value by dfn
-    vector<vector<int>> rG(n + 1), bkt(n + 1);
-    dfs(root);
-    FOR (i, 1, dfcnt) for (int v : adj[id[i]])
-      rG[dfn[v]].pb(i);
-    FOR (i, 1, n) best[i] = semi[i] = i;
-    for (int i = dfcnt; i > 1; i--) {
-      for (int v : rG[i])
-        find(v, i), semi[i] = min(semi[i], semi[best[v]]);
-      bkt[semi[i]].pb(i);
-      for (int v : bkt[pa[i]]) {
-        find(v, pa[i]);
-        dom[v] = semi[best[v]] == pa[i] ? pa[i] : best[v];
-      }
-      bkt[pa[i]].clear();
+    for (dfs(root); dfcnt; dfcnt--) {
+      int x = id[dfcnt];
+      for (int y : rG[x])
+        semi[x] = min(semi[x], semi[find(y)]);
+      for (int y : bkt[dfcnt]) idom[y] = find(y);
+      bkt[semi[x]].pb(x);
     }
-    FOR (i, 2, dfcnt) {
-      if (dom[i] != semi[i]) dom[i] = dom[dom[i]];
-      idom[id[i]] = id[dom[i]];
-    }
+    for (int x : id)
+      idom[x] = idom[x] == x ? id[semi[x]] : idom[idom[x]];
   } // tree: FOR (v, 1, n) if (idom[v]) tree[idom[v]].pb(v);
 };

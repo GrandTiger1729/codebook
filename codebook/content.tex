@@ -27,7 +27,7 @@
 \inputcode{Maximum Clique}{2_Graph/Maximum_Clique.cpp} % test by Lib-Checker Maximum Independent Set (complement), local brute force (old version: TIOJ 1978, CF 101221 I)
 % \inputcode{Maximum Clique Dyn}{2_Graph/Maximum_Clique_Dyn.cpp} % replaced by Maximum Clique
 \inputcode{Minimum Steiner Tree}{2_Graph/MinimumSteinerTree.cpp} % needs N, T, INF; test by luogu P6192, Lib-Checker Minimum Steiner Tree, local brute force (16000 graphs, with and without vcst)
-\inputcode{Dominator Tree}{2_Graph/Dominator_Tree.cpp} % test by CF 100513 L, Lib-Checker Dominator Tree
+\inputcode{Dominator Tree}{2_Graph/Dominator_Tree.cpp} % 2026-12-31 after Milmon (QOJ blog 9836); test by CF 100513 L (old version), Lib-Checker Dominator Tree, local brute force
 \inputcode{Minimum Arborescence}{2_Graph/Minimum_Arborescence_fast.cpp} % test by luogu P4716, Lib-Checker Directed MST
 \inputcode{Manhattan MST}{2_Graph/ManhattanMST.cpp} % test by Lib-Checker Manhattan MST, local brute force (Prim)
 \inputcode{Bipolar Orientation}{2_Graph/BipolarOrientation.cpp} % test by local brute force (definition check on random biconnected graphs)
@@ -67,8 +67,8 @@
 \inputcode{Bipartite Matching}{4_Flow_Matching/Bipartite_Matching.cpp} % test by Lib-Checker Matching on Bipartite Graph; cover() by local brute force
 \inputcode{Kuhn Munkres}{4_Flow_Matching/Kuhn_Munkres.cpp} % test by CF 101239 C (World Finals' problem), Lib-Checker Assignment Problem
 \inputcode{MincostMaxflow}{4_Flow_Matching/MincostMaxflow.cpp} % test by Lib-Checker Assignment Problem, local stress vs SPFA reference
-\inputcode{Maximum Simple Graph Matching}{4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp} % test by Library Checker Matching on General Graph
-\inputcode{Maximum Weight Matching}{4_Flow_Matching/Maximum_Weight_Matching.cpp} % test by Library Checker General Weighted Matching
+\inputcode{Maximum Simple Graph Matching}{4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp} % 2026-12-31 after Milmon (QOJ blog 9836); test by Library Checker Matching on General Graph, local brute force
+\inputcode{Maximum Weight Matching}{4_Flow_Matching/Maximum_Weight_Matching.cpp} % 2026-12-31 after baluteshih (gist f6b16294); test by Library Checker General Weighted Matching, local brute force
 \inputcode{BoundedFlow(Dinic)}{4_Flow_Matching/BoundedFlow.cpp} % Maximum boundedflow test by LOJ 116; Minimum boundedflow test by LOJ 117; Dinic test by NTUJ 184; local brute force (flows of either sign)
 \inputcode{SW-mincut}{4_Flow_Matching/SW-mincut.cpp}
 \inputcode{Gomory Hu tree}{4_Flow_Matching/Gomory_Hu_tree.cpp} % test by LOJ 2042 (old Dinic version), local brute force; needs BoundedFlow
@@ -86,7 +86,7 @@
 % \inputcode{Suffix Array}{5_String/SA_LCP_becaido.cpp} % test by caido, Lib-Checker Suffix Array
 \inputcode{Suffix Array Doubling}{5_String/SA_Doubling.cpp} % suffix_array() of SA_LCP_becaido; LCP in LCP Array; test by Lib-Checker Suffix Array, local brute force
 % \inputcode{SAIS C++20}{5_String/SAIS-C++20.cpp} % test by Lib-Checker Suffix Array
-\inputcode{SAIS}{5_String/SAIS.cpp} % test by Lib-Checker Suffix Array, local brute force
+\inputcode{SAIS}{5_String/SAIS.cpp} % 2026-12-31 after Milmon (QOJ blog 9836); test by Lib-Checker Suffix Array, local brute force (with and without sentinel)
 \inputcode{LCP Array}{5_String/LCP_Array.cpp} % SA from SAIS or Suffix Array Doubling; test by Lib-Checker Number of Substrings, local brute force
 % \inputcode{SAIS}{5_String/SAIS-old.cpp} % test by CF 104901 H, Lib-Checker Suffix Array
 \inputcode{Aho-Corasick Automaton}{5_String/Aho-Corasick_Automaton.cpp} % std_abs plus count() for per-pattern occurrences; needs N, C; test by Lib-Checker Aho-Corasick, local brute force (fail links, match, count)
@@ -114,7 +114,7 @@
 % \inputcode{Characteristic Polynomial}{6_Math/CharPoly.cpp} % test by Lib-Checker Characteristic Polynomial
 % \inputcode{Xor Basis}{6_Math/XorBasis.cpp} % test by local brute force (range max xor via insertion times, kth)
 \inputcode{Pollard Rho}{6_Math/Pollard_Rho.cpp} % test by Lib-Checker Factorize
-\inputcode{Simplex Algorithm}{6_Math/Simplex_Algorithm.cpp} % needs MAXN (rows), MAXM (vars) and INF; test by local brute force (vertex enumeration, duality)
+\inputcode{Simplex Algorithm}{6_Math/Simplex_Algorithm.cpp} % needs MAXN (rows), MAXM (vars) and INF; test by local brute force (vertex enumeration, duality, equalities as two rows)
 \subsubsection{Construction}
 \input{6_Math/SimplexConstruction.tex}
 %\inputcode{Schreier-Sims Algorithm}{6_Math/SchreierSims.cpp} % test by XVI Opencup GP of Ekaterinburg H

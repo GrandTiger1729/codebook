@@ -6,17 +6,15 @@ struct simplex { // max cx s.t. Ax <= b, x >= 0
     FOR (i, 0, n + 1) if (i != r) {
       double t = -A[i][s] * inv;
       if (abs(A[i][s]) > 1e-9) FOR (j, 0, m + 1)
-        if (j != s) A[i][j] += A[r][j] * t;
+        if (abs(A[i][j] += A[r][j] * t) < 1e-9) A[i][j] = 0;
       A[i][s] = t;
     }
-    FOR (j, 0, m + 1) if (j != s) A[r][j] *= inv;
-    A[r][s] = inv;
-    swap(B[r], N[s]);
+    FOR (j, 0, m + 1) A[r][j] *= inv;
+    A[r][s] = inv, swap(B[r], N[s]);
   }
   bool lt(double *a, int j, int s, bool bl = 0) {
-    auto k = [&](int i) {
-      return pair(bl ? -(a[i] < -1e-9) : a[i], N[i]);
-    };
+    auto k = [&](int i)
+    { return pair(bl ? -(a[i] < -1e-9) : a[i], N[i]); };
     return s < 0 || k(j) < k(s);
   }
   bool run(int phase) { // 0: unbounded
@@ -39,20 +37,16 @@ struct simplex { // max cx s.t. Ax <= b, x >= 0
       B[i] = m + i, A[i][m] = -1, A[i][m + 1] = b[i];
     FOR (j, 0, m - 1) N[j] = j, A[n][j] = -c[j];
     N[m] = -1, A[n + 1][m] = 1;
-    int r = 0;
-    FOR (i, 1, n - 1) if (b[i] < b[r]) r = i;
+    int r = min_element(b, b + n) - b;
     if (A[r][m + 1] < -1e-9) {
       pivot(r, m);
-      if (!run(2) || A[n + 1][m + 1] < -1e-9)
-        return -INF;
+      if (!run(2) || A[n + 1][m + 1] < -1e-9) return -INF;
       FOR (i, 0, n - 1) if (B[i] == -1) {
-        int s = 0;
-        FOR (j, 1, m) if (lt(A[i], j, s)) s = j;
+        int s = 0; FOR (j, 1, m) if (lt(A[i], j, s)) s = j;
         pivot(i, s);
       }
     }
-    bool ok = run(1);
-    fill_n(x, m, 0);
+    bool ok = run(1); fill_n(x, m, 0);
     FOR (i, 0, n - 1) if (B[i] < m) x[B[i]] = A[i][m + 1];
     return ok ? A[n][m + 1] : INF;
   }

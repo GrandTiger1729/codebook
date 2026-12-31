@@ -12,21 +12,15 @@ convex_hull_3D(const vector<Point> &_P) : P(_P) {
     { return sign(abs(cross3(p, P[0], P[1]))) != 0; }));
   swap(P[3], *find_if(ALL(P), [&](auto p)
     { return sign(volume(P[0], P[1], P[2], p)) != 0; }));
-  vector<vector<int>> flag(n, vector<int>(n));
   res = {{0, 1, 2}, {2, 1, 0}};
   FOR (i, 3, n - 1) {
-    vector<Face> next;
-    for (auto [a, b, c] : res) {
-      int d = sign(volume(P[a], P[b], P[c], P[i]));
-      if (d <= 0) next.push_back({a, b, c});
-      flag[a][b] = flag[b][c] = flag[c][a] = d;
-    }
-    for (auto [a, b, c] : res) {
-      int v[] = {a, b, c, a};
-      FOR (k, 0, 2) if (flag[v[k]][v[k + 1]] > 0 &&
-                        flag[v[k + 1]][v[k]] <= 0)
-        next.push_back({v[k], v[k + 1], i});
-    }
+    vector<Face> next; set<pair<int, int>> e;
+    for (auto [a, b, c] : res)
+      if (sign(volume(P[a], P[b], P[c], P[i])) > 0)
+        e.insert({a, b}), e.insert({b, c}), e.insert({c, a});
+      else next.push_back({a, b, c});
+    for (auto [a, b] : e)
+      if (!e.count({b, a})) next.push_back({a, b, i});
     res = next;
   }
 }

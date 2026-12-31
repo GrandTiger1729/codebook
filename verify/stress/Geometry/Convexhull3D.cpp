@@ -1,7 +1,7 @@
 #include "prelude.h"
 #include "geo_prelude.h"
 #include "stress.h"
-#include "8_Geometry/3Dpoint.cpp"
+#include "8_Geometry/3DPoint.cpp"
 #include "8_Geometry/Convexhull3D.cpp"
 // convex_hull_3D(P): triangulated hull; faces index the *member* P (which gets reordered).
 // Precondition: not all points coplanar. Brute: O(n^4) supporting-plane enumeration

@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/2_Graph/Vizing_bipartite.cpp"
+#include "../../codebook/2_Graph/VizingBipartite.cpp"
 
 int main() {
   Waimai;

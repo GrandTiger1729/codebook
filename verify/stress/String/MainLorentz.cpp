@@ -1,7 +1,7 @@
 #include "prelude.h"
 #include "stress.h"
 const int N = 61;
-#include "5_String/Z-value.cpp"
+#include "5_String/ZValue.cpp"
 #include "5_String/MainLorentz.cpp"
 
 // every square s[p, p + 2l) must be reported exactly once

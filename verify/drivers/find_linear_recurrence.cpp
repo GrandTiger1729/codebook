@@ -1,6 +1,6 @@
 #include "../prelude.h"
 #include "../mod_helpers.h"
-#include "../../codebook/6_Math/Berlekamp-Massey.cpp"
+#include "../../codebook/6_Math/BerlekampMassey.cpp"
 
 int main() {
   Waimai;

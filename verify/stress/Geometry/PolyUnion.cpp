@@ -4,9 +4,9 @@
 // Inputs: small integer coords so shared edges (same / opposite direction), identical copies,
 // touching vertices and containment are frequent.
 #include "prelude.h"
-#include "8_Geometry/Default_code_int.cpp"
+#include "8_Geometry/DefaultCodeInt.cpp"
 #include "stress.h"
-#include "8_Geometry/Convex_hull.cpp"
+#include "8_Geometry/ConvexHull.cpp"
 #include "8_Geometry/PolyUnion.cpp"
 
 typedef long double ld;

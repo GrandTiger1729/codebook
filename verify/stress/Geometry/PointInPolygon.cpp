@@ -3,7 +3,7 @@
 // atan2 angles) is +-1 inside, 0 outside. Points on vertices, edges and random.
 // Second phase: |coord| <= 1e9, n up to 1e5, queries on / next to edges; reference in __int128.
 #include "prelude.h"
-#include "8_Geometry/Default_code_int.cpp"
+#include "8_Geometry/DefaultCodeInt.cpp"
 #include "stress.h"
 #include "8_Geometry/PointInPolygon.cpp"
 typedef __int128 L;

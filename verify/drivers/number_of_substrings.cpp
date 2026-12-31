@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 500005, C = 26;
-#include "../../codebook/5_String/exSAM.cpp"
+#include "../../codebook/5_String/ExSAM.cpp"
 
 exSAM sam;
 

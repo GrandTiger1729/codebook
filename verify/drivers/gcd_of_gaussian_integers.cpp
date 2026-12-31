@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/6_Math/Gaussian_gcd.cpp"
+#include "../../codebook/6_Math/GaussianGcd.cpp"
 
 int main() {
   Waimai;

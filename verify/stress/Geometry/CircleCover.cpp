@@ -2,7 +2,7 @@
 #include "geo_prelude.h"
 #include "stress.h"
 const double pi = acos(-1); // for the brute force below
-#include "8_Geometry/Intersection_of_two_circles.cpp"
+#include "8_Geometry/IntersectionOfTwoCircles.cpp"
 #include "8_Geometry/CircleCover.cpp"
 // Area[k] = area covered by >= k circles. Brute: integrate over x; between critical
 // x's the covered length is smooth up to sqrt end-point singularities, which the

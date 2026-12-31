@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp"
+#include "../../codebook/4_Flow_Matching/MaximumSimpleGraphMatching.cpp"
 
 int main() {
   Waimai;

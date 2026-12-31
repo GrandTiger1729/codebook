@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/6_Math/Miller_Rabin.cpp"
+#include "../../codebook/6_Math/MillerRabin.cpp"
 
 int main() {
   Waimai;

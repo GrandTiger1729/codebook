@@ -14,7 +14,7 @@ struct mint {
   mint operator/(mint o) const { return mint((ll)v * pw(o.v, MOD - 2)); }
   bool operator==(mint o) const { return v == o.v; }
 };
-#include "../../codebook/6_Math/Linear_Equations.cpp"
+#include "../../codebook/6_Math/LinearEquations.cpp"
 
 matrix<mint> mat;
 

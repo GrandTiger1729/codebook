@@ -1,9 +1,9 @@
 // PointInConvex(C, p, strict): C = output of hull() (strictly convex, CCW, may be size 1/2),
 // also tested reversed (CW) and rotated. Reference: O(n) orientation test.
 #include "prelude.h"
-#include "8_Geometry/Default_code_int.cpp"
+#include "8_Geometry/DefaultCodeInt.cpp"
 #include "stress.h"
-#include "8_Geometry/Convex_hull.cpp"
+#include "8_Geometry/ConvexHull.cpp"
 #include "8_Geometry/PointInConvex.cpp"
 
 // Reference in __int128 (the template's ll cross is what is under test).

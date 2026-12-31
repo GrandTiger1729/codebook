@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 64;
-#include "../../codebook/2_Graph/Maximum_Clique.cpp"
+#include "../../codebook/2_Graph/MaximumClique.cpp"
 // maximum independent set of G = maximum clique of the complement
 int main() {
   Waimai;

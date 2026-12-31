@@ -1,13 +1,13 @@
 #include "../prelude.h"
-#include "../../codebook/6_Math/Miller_Rabin.cpp"
+#include "../../codebook/6_Math/MillerRabin.cpp"
 bool prime(ll n) {
   if (n < 2) return false;
   for (ll a : {2, 325, 9375, 28178, 450775, 9780504, 1795265022})
     if (!Miller_Rabin(a, n)) return false;
   return true;
 }
-#include "../../codebook/6_Math/Pollard_Rho.cpp"
-#include "../../codebook/6_Math/Gaussian_gcd.cpp"
+#include "../../codebook/6_Math/PollardRho.cpp"
+#include "../../codebook/6_Math/GaussianGcd.cpp"
 
 // Follows the Sum of squares theory bullet: n = a^2 + b^2 needs every
 // p = 3 (mod 4) to an even power; a prime p = 1 (mod 4) is N(gcd(p, c + i))

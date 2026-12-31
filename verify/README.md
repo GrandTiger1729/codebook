@@ -41,6 +41,6 @@ CI 也會檢查這個，另外檢查 PDF 不超過 25 頁。
 
 ## 其他
 
-- `prelude.h`：六行 macro 契約。`geo_prelude.h`：幾何章 prelude（`8_Geometry/Default_code.cpp`）。
+- `prelude.h`：六行 macro 契約。`geo_prelude.h`：幾何章 prelude（`8_Geometry/DefaultCode.cpp`）。
   `mod_helpers.h`：NTT 需要、書上不帶的 `add`/`sub`/`mul`/`Pow`。
 - `docs/`：過去幾輪審查的紀錄（`REVIEW.md` 待辦與結論、`CHANGES.md` 逐項改動）。

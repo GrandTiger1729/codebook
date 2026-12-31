@@ -1,9 +1,9 @@
 // farthest_pair on hull() of random point sets (with collinear points and duplicates
 // removed) vs O(n^2) over the hull vertices, coordinates up to 1e9.
 #include "prelude.h"
-#include "8_Geometry/Default_code_int.cpp"
+#include "8_Geometry/DefaultCodeInt.cpp"
 #include "stress.h"
-#include "8_Geometry/Convex_hull.cpp"
+#include "8_Geometry/ConvexHull.cpp"
 #include "8_Geometry/FarthestPair.cpp"
 int main() {
   int cases = 0;

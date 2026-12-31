@@ -1,7 +1,7 @@
 #include "../prelude.h"
 const int N = 500005;
 vector<int> G[N];
-#include "../../codebook/9_Else/tree_hash.cpp"
+#include "../../codebook/9_Else/TreeHash.cpp"
 
 int main() {
   Waimai;

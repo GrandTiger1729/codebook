@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 200005;
-#include "../../codebook/5_String/Z-value.cpp"
+#include "../../codebook/5_String/ZValue.cpp"
 #include "../../codebook/5_String/MainLorentz.cpp"
 
 // mod 2^61-1 hash, to check that a candidate's period is minimal

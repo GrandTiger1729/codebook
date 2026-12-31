@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 500005;
-#include "../../codebook/3_Data_Structure/Heavy_light_Decomposition.cpp"
+#include "../../codebook/3_Data_Structure/HeavyLightDecomposition.cpp"
 
 // HLD::query() is deliberately a skeleton -- the segment-tree calls are left as
 // comments -- so the driver supplies a BIT over pl[] and walks the path itself.

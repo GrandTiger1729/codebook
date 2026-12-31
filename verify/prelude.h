@@ -11,5 +11,5 @@ using namespace std;
 #define S second
 
 // Anything else (pii/pll/SZ/ALL/X/Y/...) must come from the template itself.
-// Geometry drivers include ../geo_prelude.h, i.e. 8_Geometry/Default_code.cpp,
+// Geometry drivers include ../geo_prelude.h, i.e. 8_Geometry/DefaultCode.cpp,
 // the chapter prelude that defines X/Y/SZ/ALL/pii/pll.

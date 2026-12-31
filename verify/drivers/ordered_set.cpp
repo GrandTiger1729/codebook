@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 1 << 20;   // BIT_kth needs N to be a power of two
-#include "../../codebook/3_Data_Structure/BIT_kth.cpp"
+#include "../../codebook/3_Data_Structure/BITKth.cpp"
 
 // BIT_kth only ships the descent; the driver supplies the BIT itself.
 int tot;

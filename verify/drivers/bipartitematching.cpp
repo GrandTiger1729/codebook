@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 100005;
-#include "../../codebook/4_Flow_Matching/Bipartite_Matching.cpp"
+#include "../../codebook/4_Flow_Matching/BipartiteMatching.cpp"
 
 Bipartite_Matching bm;
 

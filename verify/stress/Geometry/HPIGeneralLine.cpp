@@ -1,7 +1,7 @@
 #include "prelude.h"
 #include "geo_prelude.h"
 #include "stress.h"
-#include "8_Geometry/Polar_Angle_Sort.cpp" // cmp()
+#include "8_Geometry/PolarAngleSort.cpp" // cmp()
 #include "8_Geometry/HPIGeneralLine.cpp"
 // With the book's prelude cross(pll, pll) converts to pdd, so LN(p, q).c, cmp() and cov()'s
 // cross(A.dir(), B.dir()) are doubles: exact only while |a|, |b| <= ~6.7e7 (2ab < 2^53),
@@ -9,14 +9,14 @@
 // in the book), exact to lattice |coord| ~ 1e9. cov() compares its __int128 directly: it used
 // to call sign(ll), which truncated sums above 2^63 (fixed 2026-11-22).
 namespace ints {
-#include "8_Geometry/Default_code_int.cpp"
-#include "8_Geometry/Polar_Angle_Sort.cpp"
+#include "8_Geometry/DefaultCodeInt.cpp"
+#include "8_Geometry/PolarAngleSort.cpp"
 #include "8_Geometry/HPIGeneralLine.cpp"
 int cmpDir(LN a, LN b) { return cmp(a.dir(), b.dir(), 0); }
 }
 int cmpDir(LN a, LN b) { return cmp(a.dir(), b.dir(), 0); }
 // The template only supplies LN / intersect / cov / operator<; the algorithm is the deque of
-// Half_plane_intersection.cpp with Line -> LN, isin(p, a, b) -> !cov(p, a, b), sort(ALL(arr)).
+// HalfPlaneIntersection.cpp with Line -> LN, isin(p, a, b) -> !cov(p, a, b), sort(ALL(arr)).
 // That is what a contestant pastes, so that is what is tested (cmpDir = cmp on dir()):
 template <class LN> vector<LN> halfPlaneInter(vector<LN> arr) {
   sort(ALL(arr));

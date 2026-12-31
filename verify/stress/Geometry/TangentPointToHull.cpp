@@ -4,10 +4,10 @@
 // (hull of >= 3 points): p inside edge (i, i+1) gives exactly (a, b) = (i+1, i);
 // p == C[i] gives a in {i, i+1}, b in {i-1, i}.
 #include "prelude.h"
-#include "8_Geometry/Default_code_int.cpp"
+#include "8_Geometry/DefaultCodeInt.cpp"
 #include "stress.h"
-#include "9_Else/cyc_tsearch.cpp"
-#include "8_Geometry/Convex_hull.cpp"
+#include "9_Else/CycTsearch.cpp"
+#include "8_Geometry/ConvexHull.cpp"
 #include "8_Geometry/TangentPointToHull.cpp"
 
 bool strictlyOutside(const vector<pll> &C, pll p) {

@@ -1,6 +1,6 @@
 #include "../prelude.h"
-#include "../../codebook/8_Geometry/Default_code_int.cpp"
-#include "../../codebook/8_Geometry/Convex_hull.cpp"
+#include "../../codebook/8_Geometry/DefaultCodeInt.cpp"
+#include "../../codebook/8_Geometry/ConvexHull.cpp"
 #include "../../codebook/8_Geometry/FarthestPair.cpp"
 int main() {
   Waimai;

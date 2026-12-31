@@ -1,7 +1,7 @@
 #include "../prelude.h"
 #include "../geo_prelude.h"
 #include "../../codebook/8_Geometry/Heart.cpp"
-#include "../../codebook/8_Geometry/Minimum_Enclosing_Circle.cpp"
+#include "../../codebook/8_Geometry/MinimumEnclosingCircle.cpp"
 
 int main() {
   Waimai;

@@ -1,6 +1,6 @@
 #include "../prelude.h"
 const int N = 200005;
-#include "../../codebook/3_Data_Structure/link_cut_tree.cpp"
+#include "../../codebook/3_Data_Structure/LinkCutTree.cpp"
 
 LCT t;
 ll a[N];

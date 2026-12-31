@@ -1,7 +1,7 @@
 #include "../prelude.h"
 // DSU is not in content.tex (memorised instead); the heap is inside the template
 #include "../../codebook/3_Data_Structure/DSU.cpp"
-#include "../../codebook/2_Graph/Minimum_Arborescence_fast.cpp"
+#include "../../codebook/2_Graph/MinimumArborescenceFast.cpp"
 
 int main() {
   Waimai;

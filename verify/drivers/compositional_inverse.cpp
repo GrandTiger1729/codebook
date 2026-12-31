@@ -1,8 +1,8 @@
 #include "../prelude.h"
 #include "../../codebook/6_Math/QuadraticResidue.cpp"
 #include "../mod_helpers.h"
-#include "../../codebook/7_Polynomial/Number_Theory_Transform.cpp"
-#include "../../codebook/7_Polynomial/Polynomial_Operation.cpp"
+#include "../../codebook/7_Polynomial/NumberTheoryTransform.cpp"
+#include "../../codebook/7_Polynomial/PolynomialOperation.cpp"
 
 int main() {
   Waimai;

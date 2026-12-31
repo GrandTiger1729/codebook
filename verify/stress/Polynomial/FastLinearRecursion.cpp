@@ -2,10 +2,10 @@
 #include "stress.h"
 #include "6_Math/QuadraticResidue.cpp"
 #include "mod_helpers.h"
-#include "7_Polynomial/Number_Theory_Transform.cpp"
-#include "7_Polynomial/Polynomial_Operation.cpp" // supplies Mul, Divide
+#include "7_Polynomial/NumberTheoryTransform.cpp"
+#include "7_Polynomial/PolynomialOperation.cpp" // supplies Mul, Divide
 #include "7_Polynomial/FastLinearRecursion.cpp"
-#include "6_Math/Berlekamp-Massey.cpp"
+#include "6_Math/BerlekampMassey.cpp"
 
 // Random order-d recurrence -> 2d-term prefix -> BerlekampMassey (0-based c) ->
 // BostanMori -> must replay every term of a longer

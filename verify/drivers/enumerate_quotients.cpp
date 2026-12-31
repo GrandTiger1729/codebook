@@ -3,7 +3,7 @@
 #define int ll
 vector<ll> quotients(ll n) {
   vector<ll> res;
-  // body of 6_Math/floor_enumeration.cpp, with `res.pb(x)` added to observe it
+  // body of 6_Math/FloorEnumeration.cpp, with `res.pb(x)` added to observe it
   for (int l = 1, r; l <= n; l = r + 1) {
     int x = n / l;
     r = n / x;

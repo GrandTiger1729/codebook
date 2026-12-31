@@ -1,7 +1,7 @@
 #include "../prelude.h"
 const int N = 200005;
 vector<int> adj[N];   // DominatorTree reads a global adj, 1-based
-#include "../../codebook/2_Graph/Dominator_Tree.cpp"
+#include "../../codebook/2_Graph/DominatorTree.cpp"
 
 int main() {
   Waimai;

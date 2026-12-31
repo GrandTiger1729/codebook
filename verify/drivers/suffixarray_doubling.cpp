@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/5_String/SA_Doubling.cpp"
+#include "../../codebook/5_String/SADoubling.cpp"
 
 int main() {
   Waimai;

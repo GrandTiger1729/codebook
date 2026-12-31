@@ -5,7 +5,7 @@ typedef pair<ll, ll> pll;
 #define Y second
 #define SZ(a) ((int)a.size())
 #define ALL(v) v.begin(), v.end()
-// Convex_hull works on pll, but 8_Geometry/Default_code.cpp only defines the
+// Convex_hull works on pll, but 8_Geometry/DefaultCode.cpp only defines the
 // double (pdd) primitives, so the integer ones come from the driver.
 typedef __int128 lll;
 int sign(lll a) { return a == 0 ? 0 : a > 0 ? 1 : -1; }
@@ -13,7 +13,7 @@ lll cross(pll a, pll b) { return (lll)a.X * b.Y - (lll)a.Y * b.X; }
 int ori(pll a, pll b, pll c) {
   return sign((lll)(b.X - a.X) * (c.Y - a.Y) - (lll)(b.Y - a.Y) * (c.X - a.X));
 }
-#include "../../codebook/8_Geometry/Convex_hull.cpp"
+#include "../../codebook/8_Geometry/ConvexHull.cpp"
 
 int main() {
   Waimai;

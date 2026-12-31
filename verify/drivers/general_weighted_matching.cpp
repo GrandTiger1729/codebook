@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/4_Flow_Matching/Maximum_Weight_Matching.cpp"
+#include "../../codebook/4_Flow_Matching/MaximumWeightMatching.cpp"
 
 int main() {
   Waimai;

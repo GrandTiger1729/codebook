@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/9_Else/smawk.cpp"
+#include "../../codebook/9_Else/SMAWK.cpp"
 
 // M[k][j] = a[k-j] + b[j] (b convex); each row's best column is its min.
 int n, m;

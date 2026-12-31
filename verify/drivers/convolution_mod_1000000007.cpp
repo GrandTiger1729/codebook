@@ -1,6 +1,6 @@
 #include "../prelude.h"
-#include "../../codebook/7_Polynomial/Fast_Fourier_Transform.cpp"
-#include "../../codebook/7_Polynomial/Fast_Fourier_Transform_Mod.cpp"
+#include "../../codebook/7_Polynomial/FastFourierTransform.cpp"
+#include "../../codebook/7_Polynomial/FastFourierTransformMod.cpp"
 
 int main() {
   Waimai;

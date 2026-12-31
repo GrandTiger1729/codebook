@@ -1,6 +1,6 @@
 #include "../prelude.h"
 #include "../../codebook/5_String/SAIS.cpp"
-#include "../../codebook/5_String/LCP_Array.cpp"
+#include "../../codebook/5_String/LCPArray.cpp"
 
 int main() {
   Waimai;

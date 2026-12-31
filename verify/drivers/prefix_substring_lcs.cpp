@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../codebook/9_Else/All_LCS.cpp"
+#include "../../codebook/9_Else/AllLCS.cpp"
 
 // M, N <= 1000 and Q <= 5e5: walk a from 0 to M, and for each a answer
 // that a's queries in decreasing b, feeding positions into a BIT.

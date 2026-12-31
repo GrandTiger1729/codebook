@@ -1,6 +1,6 @@
 # 模版測試狀態
 
-產生於 2026-09-16，最後更新 2026-12-11（數量見「總計」，變更紀錄見文末）。
+產生於 2026-09-16，最後更新 2026-12-31（數量見「總計」，變更紀錄見文末）。
 資料來源：`content.tex`、`MAP.tsv`、`RESULT.md`、`stress/`。怎麼跑見 `verify/README.md`。
 
 > **2026-09-16 修正**：`run.py` 原本用 `checker <in> <jury> <ours>` 呼叫官方 checker，
@@ -21,10 +21,10 @@
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `1_Basic/readchar.cpp` | 輸入量極大（> 1e6 個數）時的快讀 | — 無對應題 | 400 萬 byte、跨 2^16 buffer 邊界 | ✅ | — |
-| `1_Basic/black_magic.cpp` | pb_ds：可合併 heap、order statistics tree、rope | — 無對應題 | — | ✅ | — |
+| `1_Basic/Readchar.cpp` | 輸入量極大（> 1e6 個數）時的快讀 | — 無對應題 | 400 萬 byte、跨 2^16 buffer 邊界 | ✅ | — |
+| `1_Basic/BlackMagic.cpp` | pb_ds：可合併 heap、order statistics tree、rope | — 無對應題 | — | ✅ | — |
 | `1_Basic/Pragma.cpp` | 卡常時開 O3 / avx2 | — 無對應題 | — | 片段，非獨立編譯單元 | — |
-| `1_Basic/sanitize_fixer.cpp` | 本機 ASan 卡在 DEADLYSIGNAL 時關 ASLR 重跑 | — 無對應題 | — | ✅ | — |
+| `1_Basic/SanitizeFixer.cpp` | 本機 ASan 卡在 DEADLYSIGNAL 時關 ASLR 重跑 | — 無對應題 | — | ✅ | — |
 | `1_Basic/SIMD.cpp` | 陣列暴力卡常：手寫向量化（vector extension / AVX2） | — 無對應題 | 2 萬組隨機陣列與區間（各種對齊與尾端）vs 純量迴圈；註解列出的 intrinsic 都實際呼叫，並在已知輸入上驗證註解寫的語意（set 順序、半邊內位移、alignr、前綴技巧等）；cnt_lt 約 3.5 倍快（-O2） | ✅ | 2026-11-17 加入（GCC vector extension + AVX2 intrinsic 速查） |
 
 ## Graph
@@ -37,17 +37,17 @@
 | `2_Graph/2SAT.cpp` | 布林限制的可滿足性與一組解 | `other/two_sat` **AC** 18 筆 · 0.317s/5s (6%) | 20 000 組 n ≤ 10 vs 2^n 窮舉（either / set_value / at_most_one，14 101 組可滿足），並驗 `ans` | 需要外部 `adj` | needs SCC; test by Lib-Checker Two SAT, local brute force (either/set_value/at_most_one) |
 | `2_Graph/EulerTrail.cpp` | 有向／無向圖的歐拉路徑、歐拉迴路 | `graph/eulerian_trail_directed` **AC** 27 筆 · 0.114s/5s (2%)<br>`graph/eulerian_trail_undirected` **AC** 27 筆 · 0.115s/5s (2%) | — | ✅ | 2026-11-17 加入（迭代版 Hierholzer；度數檢查與起點由呼叫端負責） |
 | `2_Graph/MinimumMeanCycle.cpp` | 平均權重最小的環（Karp，O(nm)） | — 無對應題 | 20 200 組：n≤8 vs 枚舉簡單環，n ≤ 300、\|w\| ≤ 1e9 vs 恰 q 邊閉走最小值；一半含負權（**修 bug**：Karp 少算 k=n−1） | ✅ | test by local brute force (old version: TIOJ 1934) |
-| `2_Graph/Virtual_Tree.cpp` | 多組關鍵點查詢，把樹壓成 O(k) 點再做 DP | — 無對應題 | 150 000 筆查詢 n≤40 vs 暴力（含重複 key、邊的順序與根） | ✅ | test by local brute force (old stack version: luogu P2495) |
-| `2_Graph/Maximum_Clique.cpp` | 最大團／最大獨立集，n ≲ 100 | `graph/maximum_independent_set` **AC** 16 筆 · 0.004s/5s (0%) | 6 000 組 n≤60，答案 + `sol[]` 驗證 | 需要外部 `N` | driver 對補圖找最大團；舊版 test by TIOJ 1978, CF 101221 I (World Finals' problem) |
+| `2_Graph/VirtualTree.cpp` | 多組關鍵點查詢，把樹壓成 O(k) 點再做 DP | — 無對應題 | 150 000 筆查詢 n≤40 vs 暴力（含重複 key、邊的順序與根） | ✅ | test by local brute force (old stack version: luogu P2495) |
+| `2_Graph/MaximumClique.cpp` | 最大團／最大獨立集，n ≲ 100 | `graph/maximum_independent_set` **AC** 16 筆 · 0.004s/5s (0%) | 6 000 組 n≤60，答案 + `sol[]` 驗證 | 需要外部 `N` | driver 對補圖找最大團；舊版 test by TIOJ 1978, CF 101221 I (World Finals' problem) |
 | `2_Graph/MinimumSteinerTree.cpp` | 連通 k ≲ 10 個指定點的最小權樹 | `graph/minimum_steiner_tree` **AC** 24 筆 · 0.114s/5s (2%) | 16 000 組多重圖 n ≤ 8、T ≤ 5 vs 枚舉點集 + Prim（8 047 組有 `vcst`、5 411 組 W=1e9、3 486 組不連通），並驗 `ans` 是連通所有 terminal 的樹 | 需要外部 `N`、`T`、`INF` | test by luogu P6192, Lib-Checker Minimum Steiner Tree, local brute force |
-| `2_Graph/Dominator_Tree.cpp` | 有向圖中「從根出發必經的點」 | `graph/dominatortree` **AC** 13 筆 · 0.114s/5s (2%) | 60 000 張圖 n ≤ 9 vs 窮舉（刪點看可達性；含重邊、自環、走不到的點） | 需要全域 `adj` | 2026-12-31 改成 Milmon 的寫法（42 → 35 行；名字照舊，`pa`/`semi`/`best` 改以點編號索引，`find` 只壓縮已處理的祖先）；test by CF 100513 L（舊版）, Lib-Checker Dominator Tree |
-| `2_Graph/Minimum_Arborescence_fast.cpp` | 有向圖最小樹形圖（O(m log n)） | `graph/directedmst` **AC** 12 筆 · 0.065s/5s (1%) | 3 萬張 n ≤ 6 隨機多重圖 vs 暴力（16 933 張無解、5 117 張 n = 1）+ 2 萬張 n ≤ 40 多重圖 vs O(nm) Chu–Liu/Edmonds：有解 iff 回傳 n − 1 條邊，且是以 root 為根的樹、權重最小；6 個植入錯誤都抓得到 | 需要外部 `DSU`（`Union(x, y)` 要讓 x 當根） | test by luogu P4716, Lib-Checker Directed MST |
+| `2_Graph/DominatorTree.cpp` | 有向圖中「從根出發必經的點」 | `graph/dominatortree` **AC** 13 筆 · 0.114s/5s (2%) | 60 000 張圖 n ≤ 9 vs 窮舉（刪點看可達性；含重邊、自環、走不到的點） | 需要全域 `adj` | 2026-12-31 改成 Milmon 的寫法（42 → 35 行；名字照舊，`pa`/`semi`/`best` 改以點編號索引，`find` 只壓縮已處理的祖先）；test by CF 100513 L（舊版）, Lib-Checker Dominator Tree |
+| `2_Graph/MinimumArborescenceFast.cpp` | 有向圖最小樹形圖（O(m log n)） | `graph/directedmst` **AC** 12 筆 · 0.065s/5s (1%) | 3 萬張 n ≤ 6 隨機多重圖 vs 暴力（16 933 張無解、5 117 張 n = 1）+ 2 萬張 n ≤ 40 多重圖 vs O(nm) Chu–Liu/Edmonds：有解 iff 回傳 n − 1 條邊，且是以 root 為根的樹、權重最小；6 個植入錯誤都抓得到 | 需要外部 `DSU`（`Union(x, y)` 要讓 x 當根） | test by luogu P4716, Lib-Checker Directed MST |
 | `2_Graph/ManhattanMST.cpp` | 平面點以曼哈頓距離的 MST（O(n log n)） | `geo/manhattanmst` **AC** 16 筆 · 0.314s/5s (6%) | 20 000 組 n ≤ 200（座標到 ±1e9、大量重點）+ Kruskal vs O(n²) Prim；每條邊權正確、至多 4n 條 | ✅ | 2026-11-17 加入（kactl 演算法；取代 `9_Else` 裡沒收錄、不能編譯的舊版） |
 | `2_Graph/BipolarOrientation.cpp` | st-numbering：把點排序使每點前後都有鄰居 | — 無對應題 | 20 萬張隨機多重圖 n ≤ 60，其中 93 582 張加 (s, t) 後點雙連通：結果是排列、s 第一 t 最後、其他點前後都有鄰居 | ✅ | 2026-11-17 加入（ckiseki 的 linked-list st-numbering）, test by CF1916F |
 | `2_Graph/Vizing.cpp` | 一般圖邊著色，用 ≤ Δ+1 色 | — 無對應題（二分圖改由 BipartiteEdgeColoring 測 LC） | 2 萬組一般圖 + 2 萬組二分圖 n ≤ 104，合法著色且 ≤ Δ+1 色 | ✅ | CF 101933 G、local brute force；2026-12-07 拿掉 `bip` |
-| `2_Graph/Vizing_bipartite.cpp`（不在書中，備用） | Vizing 加二分模式（≤ Δ 色），空間不夠時一份抵兩份 | `graph/bipartite_edge_coloring#vizing` **AC** 26 筆 · 0.265s/10s (3%) | 2 萬組一般圖、2 萬組二分圖、2 萬組二分多重圖（`L` 給左側大小），合法著色、一般 ≤ Δ+1 色、二分 ≤ Δ 色 | ✅ | 2026-12-07：Vizing 加上打包後的二分模式，空間不夠時用它取代 Vizing + BipartiteEdgeColoring |
+| `2_Graph/VizingBipartite.cpp`（不在書中，備用） | Vizing 加二分模式（≤ Δ 色），空間不夠時一份抵兩份 | `graph/bipartite_edge_coloring#vizing` **AC** 26 筆 · 0.265s/10s (3%) | 2 萬組一般圖、2 萬組二分圖、2 萬組二分多重圖（`L` 給左側大小），合法著色、一般 ≤ Δ+1 色、二分 ≤ Δ 色 | ✅ | 2026-12-07：Vizing 加上打包後的二分模式，空間不夠時用它取代 Vizing + BipartiteEdgeColoring |
 | `2_Graph/BipartiteEdgeColoring.cpp` | 二分（多重）圖邊著色，恰用 Δ 色 | `graph/bipartite_edge_coloring#dedicated` **AC** 26 筆 · 0.064s/10s (1%)（含 Vizing `bip` 過不了的 `worst` 三筆） | 20 萬組二分多重圖 L, R ≤ 7（16 萬組有重邊）：合法著色且顏色 < Δ；5 個變異都抓得到；另測 m = 1e5 的長路徑輸入（從中間往兩端長的路徑／環、DFS/BFS 序的樹、接起來的路徑、m²/8 的攻擊順序）都 ≤ 0.06s | ✅ | 2026-12-07 加入 |
-| `2_Graph/Planar_Five_Coloring.cpp` | 平面圖點著色，用 ≤ 5 色 | — 無對應題 | n ≤ 6 的所有圖 + 20 萬張 n ≤ 9 稠密圖（有回傳就要合法，n ≤ 6 只有 K6 卡住）；4 000 張三角剖分類 + 6 000 張隨機點直線平面圖（含度數 ≥ 12 的中心點、隨機刪邊、打亂編號），不可卡住且合法；另用 `.pre.sh` 產生插入檢查的版本，驗證佇列不變量（`deg` 正確、可刪的點都在佇列中）58 萬次。6 個植入錯誤都抓得到 | ✅ | 2026-12-05 加入, test by QOJ 23650 Homework Of Xenia（2025 ICPC Moscow Regional；隊友提交 3601720 AC）, local brute force (random planar graphs) |
+| `2_Graph/PlanarFiveColoring.cpp` | 平面圖點著色，用 ≤ 5 色 | — 無對應題 | n ≤ 6 的所有圖 + 20 萬張 n ≤ 9 稠密圖（有回傳就要合法，n ≤ 6 只有 K6 卡住）；4 000 張三角剖分類 + 6 000 張隨機點直線平面圖（含度數 ≥ 12 的中心點、隨機刪邊、打亂編號），不可卡住且合法；另用 `.pre.sh` 產生插入檢查的版本，驗證佇列不變量（`deg` 正確、可刪的點都在佇列中）58 萬次。6 個植入錯誤都抓得到 | ✅ | 2026-12-05 加入, test by QOJ 23650 Homework Of Xenia（2025 ICPC Moscow Regional；隊友提交 3601720 AC）, local brute force (random planar graphs) |
 | `2_Graph/ChromaticNumber.cpp` | 最少顏色點著色／最小團覆蓋，n ≲ 20 | `graph/chromatic_number` **AC** 28 筆 · 0.008s/10s (0%) | 3 000 組 n≤14 vs 子集 DP | 需要外部 `N`（`n ≤ N`） | 舊版 Minimum Clique Cover test by TIOJ 1472 |
 | `2_Graph/NumberofMaximalClique.cpp` | 枚舉或計數極大團（Bron–Kerbosch） | — 無對應題 | 4 000 組 n≤15 精確 + Moon–Moser n≤45 精確 | 需要外部 `N`（`N % 64 == 0` 最快）；要 popcnt | test by local brute force (old version: POJ 2989) |
 | `2_Graph/C3C4.cpp` | 枚舉三角形、數四元環（O(m√m)） | `graph/enumerate_triangles` **AC** 17 筆 · 0.164s/5s (3%) | 30 000 張隨機圖 vs 暴力（247 994 個三角形各回報恰一次、973 727 個四環）+ 星狀圖加團 n=2·10⁵ 的複雜度檢查 | 需要外部 `N`；先呼叫 `build(n)` | 2026-09-30 加入；`C3(n, f)` 對每個三角形呼叫 `f(a, b, c)`，`C4(n)` 回傳四環數 |
@@ -56,14 +56,14 @@
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `3_Data_Structure/min_heap.cpp` | 可合併 heap（左偏樹，含整堆加值） | `graph/directedmst` **AC** 12 筆 · 0.122s/5s (2%) | leftist tree：3 000 組共 42.7 萬次 push/pop/join/add_lazy vs `multiset`，並檢查左偏性質 | ✅ | 已從 content.tex 註解掉：唯一用途 Minimum Arborescence 改用內建 leftist heap（2026-12-06） |
-| `3_Data_Structure/BIT_kth.cpp` | 值域 BIT 上找第 k 小（O(log n)） | `data_structure/ordered_set` **AC** 37 筆 · 0.268s/10s (3%) | — | 需要外部 `N` | test by CSES 1076, Lib-Checker Ordered Set |
+| `3_Data_Structure/MinHeap.cpp` | 可合併 heap（左偏樹，含整堆加值） | `graph/directedmst` **AC** 12 筆 · 0.122s/5s (2%) | leftist tree：3 000 組共 42.7 萬次 push/pop/join/add_lazy vs `multiset`，並檢查左偏性質 | ✅ | 已從 content.tex 註解掉：唯一用途 Minimum Arborescence 改用內建 leftist heap（2026-12-06） |
+| `3_Data_Structure/BITKth.cpp` | 值域 BIT 上找第 k 小（O(log n)） | `data_structure/ordered_set` **AC** 37 筆 · 0.268s/10s (3%) | — | 需要外部 `N` | test by CSES 1076, Lib-Checker Ordered Set |
 | `3_Data_Structure/IntervalContainer.cpp`（不在書中） | 維護不相交區間集合（加入時合併、刪除時切開） | — 無對應題 | — | ✅ | test by kactl stress test |
-| `3_Data_Structure/Heavy_light_Decomposition.cpp`（不在書中） | 樹上路徑／子樹查詢與修改 | `tree/vertex_add_path_sum` **AC** 19 筆 · 0.468s/5s (9%) | — | 需要外部 `N` | test by CSES Path Queries II, Lib-Checker Vertex Add Path Sum |
-| `3_Data_Structure/Centroid_Decomposition.cpp` | 樹上距離類查詢（點分治、動態點分治） | `tree/frequency_table_of_tree_distance` 無法驅動 | 3 000 棵樹重用同一物件，28 萬次操作（**修 bug**：多測資沒清） | 需要外部 `N` | test by TIOJ 1171 |
+| `3_Data_Structure/HeavyLightDecomposition.cpp`（不在書中） | 樹上路徑／子樹查詢與修改 | `tree/vertex_add_path_sum` **AC** 19 筆 · 0.468s/5s (9%) | — | 需要外部 `N` | test by CSES Path Queries II, Lib-Checker Vertex Add Path Sum |
+| `3_Data_Structure/CentroidDecomposition.cpp` | 樹上距離類查詢（點分治、動態點分治） | `tree/frequency_table_of_tree_distance` 無法驅動 | 3 000 棵樹重用同一物件，28 萬次操作（**修 bug**：多測資沒清） | 需要外部 `N` | test by TIOJ 1171 |
 | `3_Data_Structure/Treap.cpp` | 序列區間操作（split/merge，懶標記自己填進 `down()`）、名次樹 | `data_structure/ordered_set#treap` **AC** 37 筆 · 0.766s/10s (8%) | 3 000 組隨機操作（共 45 萬次 insert/erase/Rank/kth/interval）vs 排序 vector；`interval` 用 pre.sh 把 `// operate` 換成檢查區間內容，舊的 `split2(b, b, c, r)` 會被抓到 | ✅ | test by Lib-Checker Ordered Set；2026-11-22 `rand()` → `mt19937` |
 | `3_Data_Structure/LiChaoST.cpp`（不在書中） | 加直線、查某個整數 x 的最大值 | `data_structure/line_add_get_min#lichao` 無法驅動 | 3 000 組共 976 772 次查詢 vs 窮舉 | 需要外部 `INF` | test by Library Checker Line Add Get Min |
-| `3_Data_Structure/link_cut_tree.cpp` | 動態樹：link／cut 加路徑查詢 | `tree/dynamic_tree_vertex_add_path_sum` **AC** 15 筆 · 0.33s/5s (7%)（指標版 0.56s） | 3 000 個森林 n ≤ 40、88 萬次操作 vs 暴力：link / cut（含 10 萬次切非邊，須為 no-op）/ change / query / conn，chroot 後的 lca 與 get_root（**修 bug**：舊版 `cut` 判斷 `size != 5`，幾乎不切；切相連但不相鄰的點會切錯邊；切完沒 `pull`） | 需要外部 `N` | 2026-11-17 改成陣列版 `struct LCT`（1-base，0 是 nil） |
+| `3_Data_Structure/LinkCutTree.cpp` | 動態樹：link／cut 加路徑查詢 | `tree/dynamic_tree_vertex_add_path_sum` **AC** 15 筆 · 0.33s/5s (7%)（指標版 0.56s） | 3 000 個森林 n ≤ 40、88 萬次操作 vs 暴力：link / cut（含 10 萬次切非邊，須為 no-op）/ change / query / conn，chroot 後的 lca 與 get_root（**修 bug**：舊版 `cut` 判斷 `size != 5`，幾乎不切；切相連但不相鄰的點會切錯邊；切完沒 `pull`） | 需要外部 `N` | 2026-11-17 改成陣列版 `struct LCT`（1-base，0 是 nil） |
 | `3_Data_Structure/IncrementalMST.cpp` | 邊一條條加入時維護最小生成森林 | `graph/incremental_minimum_spanning_forest` **AC** 17 筆 · 0.815s/10s (8%)（driver 傳 w − 1 使費用 < INF，自環由 driver 處理） | 30 000 組 n≤8（費用含大量相同）每次 `add_edge` 回傳值、每次 `query` vs 精確 minimax 矩陣，且每加一邊比對 Kruskal 總和；40 組 n≤120 全點對查詢；共 61 萬次 `add_edge`、63 萬次 `query`；3 個 n = 2^16 的慢速輸入（錯誤的 access 迴圈需 3～8 秒）限 2 秒；7 個變異抓到 4 個（其餘 3 個等價） | ✅ | 2026-12-07 加入：bicsi 的 BottleneckTree（CF blog 158509，O(log n) 均攤有證明） |
 | `3_Data_Structure/KDTree.cpp` | 平面上離查詢點最近的另一點（距離 0 不算） | — 無對應題 | 3 000 組 n≤2000，座標 ±1e9（**修 bug**：初值 `LLONG_MAX`） | 需要外部 `maxn` | — |
 | `3_Data_Structure/StaticTopTree.cpp` | 形狀固定的樹，單點修改後查整棵樹的樹 DP（O(log n)） | `tree/point_set_tree_path_composite_sum_fixed_root` **AC** 26 筆 · 0.465s/10s (5%) | 3 000 棵樹 n ≤ 5000（隨機、路徑、星、毛毛蟲）、55 萬次單點更新後 vs 暴力重算；高度 ≤ 6 log n + 6（實測最大 34） | 需要外部 `Path`、`Point` 與五個 DP 函式；`query_subtree`、`query_reroot` 另有 4 000 棵樹 n ≤ 400 各約 31 萬次 vs 暴力（含單點更新） | 2026-11-17 加入（ABC351G 解說的建法） |
@@ -72,14 +72,14 @@
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `4_Flow_Matching/Bipartite_Matching.cpp` | 二分圖最大匹配（O(m√n)）、最小點覆蓋、最大獨立集 | `graph/bipartitematching` **AC** 44 筆 · 0.516s/5s (10%) | 30 000 組 L, R ≤ 6（含重邊）：`matching()` vs bitmask DP；`cover()` vs 2^(L+R) 窮舉 | 需要外部 `N` | test by Lib-Checker Matching on Bipartite Graph; cover() by local brute force；2026-12-07 `cover()` 改用最後一次 `bfs()` 的 `dis` |
-| `4_Flow_Matching/Kuhn_Munkres.cpp` | 二分圖最大／最小權匹配（指派問題，O(n²m)） | `graph/assignment` **AC** 14 筆 · 0.165s/5s (3%) | 20 000 組 n ≤ m ≤ 7 vs 窮舉（12 545 組矩形 n < m、6 666 組 perfect 模式含負權） | 需要外部 `N` | test by CF 101239 C (World Finals' problem), Lib-Checker Assignment Problem |
+| `4_Flow_Matching/BipartiteMatching.cpp` | 二分圖最大匹配（O(m√n)）、最小點覆蓋、最大獨立集 | `graph/bipartitematching` **AC** 44 筆 · 0.516s/5s (10%) | 30 000 組 L, R ≤ 6（含重邊）：`matching()` vs bitmask DP；`cover()` vs 2^(L+R) 窮舉 | 需要外部 `N` | test by Lib-Checker Matching on Bipartite Graph; cover() by local brute force；2026-12-07 `cover()` 改用最後一次 `bfs()` 的 `dis` |
+| `4_Flow_Matching/KuhnMunkres.cpp` | 二分圖最大／最小權匹配（指派問題，O(n²m)） | `graph/assignment` **AC** 14 筆 · 0.165s/5s (3%) | 20 000 組 n ≤ m ≤ 7 vs 窮舉（12 545 組矩形 n < m、6 666 組 perfect 模式含負權） | 需要外部 `N` | test by CF 101239 C (World Finals' problem), Lib-Checker Assignment Problem |
 | `4_Flow_Matching/MincostMaxflow.cpp` | 最小費用最大流（可有負費用邊） | `graph/assignment#mcmf` **AC** 14 筆 · 1.417s/5s (28%) | 4 000 組 n ≤ 8、m ≤ 20 vs SPFA 最短路增廣（1 545 組負權、走 setpi；同一物件重複 `init`）（**修 bug**：`par[s]` 沒重設，重用物件會沿舊邊回溯）；負環：Flow Models 的「先把負邊流滿」歸約，20 000 組 vs 窮舉所有整數流（任意流量 / 最大流兩種） | 需要外部 `N` | test by Lib-Checker Assignment Problem, local stress vs SPFA reference |
-| `4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp` | 一般圖最大匹配（O(n³ + nm)） | `graph/general_matching` **AC** 12 筆 · 0.008s/5s (0%) | 30 000 組多重圖 n ≤ 14 vs 位元 DP，並驗 `match` 是對稱、走真實邊、大小正確的匹配；n = 500 稠密圖與「長路徑掛三角形」各 < 0.04s（ASan）；4 個變異都抓得到 | ✅ | 2026-12-31 改成 Milmon 的寫法（52 → 36 行，無 LCA／DSU；介面不變）；test by Library Checker Matching on General Graph |
-| `4_Flow_Matching/Maximum_Weight_Matching.cpp` | 一般圖最大權匹配（O(n³)） | `graph/general_weighted_matching` **AC** 24 筆 · 0.315s/5s (6%) | 30 000 組 n ≤ 12 vs 位元 DP（權重 1–3 多平手、1–1000） | ✅ | 2026-12-31 改成 baluteshih gist 的寫法（144 → 93 行；名字沿用 `WeightGraph`/`edge`/`lab`/`match`/`g`/`st`/`flo`/`set_st`/`set_match`/`E`/`slk`；重邊取最大權）；test by Library Checker General Weighted Matching |
-| `4_Flow_Matching/SW-mincut.cpp` | 無向圖全域最小割（O(n³)） | — 無對應題 | 30 000 組 n≤11 vs 2^n 枚舉 | ✅ | — |
+| `4_Flow_Matching/MaximumSimpleGraphMatching.cpp` | 一般圖最大匹配（O(n³ + nm)） | `graph/general_matching` **AC** 12 筆 · 0.008s/5s (0%) | 30 000 組多重圖 n ≤ 14 vs 位元 DP，並驗 `match` 是對稱、走真實邊、大小正確的匹配；n = 500 稠密圖與「長路徑掛三角形」各 < 0.04s（ASan）；4 個變異都抓得到 | ✅ | 2026-12-31 改成 Milmon 的寫法（52 → 36 行，無 LCA／DSU；介面不變）；test by Library Checker Matching on General Graph |
+| `4_Flow_Matching/MaximumWeightMatching.cpp` | 一般圖最大權匹配（O(n³)） | `graph/general_weighted_matching` **AC** 24 筆 · 0.315s/5s (6%) | 30 000 組 n ≤ 12 vs 位元 DP（權重 1–3 多平手、1–1000） | ✅ | 2026-12-31 改成 baluteshih gist 的寫法（144 → 93 行；名字沿用 `WeightGraph`/`edge`/`lab`/`match`/`g`/`st`/`flo`/`set_st`/`set_match`/`E`/`slk`；重邊取最大權）；test by Library Checker General Weighted Matching |
+| `4_Flow_Matching/SWMincut.cpp` | 無向圖全域最小割（O(n³)） | — 無對應題 | 30 000 組 n≤11 vs 2^n 枚舉 | ✅ | — |
 | `4_Flow_Matching/BoundedFlow.cpp` | Dinic 最大流；有上下界的可行流／最大流／最小流 | — 無對應題 | 30 000 組 vs 枚舉整數流（可行/最大/最小，流量可為負）（`init` 補清匯點只是清理，不影響答案） | 需要外部 `N`、`INF` | Maximum boundedflow test by LOJ 116; Minimum boundedflow test by LOJ 117; Dinic test by NTUJ 184; local brute force (flows of either sign)；2026-11-25 縮短（80 → 67 行，行為與速度不變） |
-| `4_Flow_Matching/Gomory_Hu_tree.cpp` | 無向圖所有點對的最小割（n − 1 次最大流） | — 無對應題 | 6 000 組 n≤8，全點對 min cut（**修越界**）；拿掉流量重設的變異會被抓到 | 需要 BoundedFlow | test by LOJ 2042；2026-12-07 改用 BoundedFlow |
+| `4_Flow_Matching/GomoryHuTree.cpp` | 無向圖所有點對的最小割（n − 1 次最大流） | — 無對應題 | 6 000 組 n≤8，全點對 min cut（**修越界**）；拿掉流量重設的變異會被抓到 | 需要 BoundedFlow | test by LOJ 2042；2026-12-07 改用 BoundedFlow |
 | `4_Flow_Matching/MinCostCirculation.cpp` | 最小費用循環流（可有負環） | `graph/min_cost_b_flow` 無法驅動 | 23 000 組（含負環）vs 枚舉 / cycle-cancelling | 需要外部 `N` | test by uoj 487 |
 
 ## String
@@ -87,19 +87,17 @@
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
 | `5_String/KMP.cpp` | 字串比對、border／週期 | — 無對應題 | 200 000 組 σ≤3，`match` 與 `kmp` 的 border 陣列 vs 窮舉，string 與 `vector<int>` 都測（空 pattern 不可） | ✅ | — |
-| `5_String/Z-value.cpp` | 每個後綴和整串的 LCP | `string/zalgorithm` **AC** 29 筆 · 0.034s/5s (1%) | — | ✅ | test by Lib-Checker Z Algorithm |
+| `5_String/ZValue.cpp` | 每個後綴和整串的 LCP | `string/zalgorithm` **AC** 29 筆 · 0.034s/5s (1%) | — | ✅ | test by Lib-Checker Z Algorithm |
 | `5_String/RollingHash.cpp` | O(1) 比較兩個子字串是否相等 | — 無對應題 | 400 個字串（σ ≤ 3）的所有等長子字串對（220 萬對）：雜湊相等 ⇔ 子字串相等；`string` 與 `vector<int>` 一致 | ✅ | 2026-11-17 加入（mod 2^61−1、隨機底數） |
 | `5_String/Manacher.cpp` | 每個中心的最長回文半徑 | `string/enumerate_palindromes` **AC** 24 筆 · 0.074s/5s (1%) | 20 000 組 n≤200 vs 暴力（字母含填充用的 `%`） | ✅ | test by Lib-Checker Enumerate Palindromes, local brute force |
-| `5_String/SA_LCP_becaido.cpp` | 後綴陣列 + LCP（倍增 O(n log n)） | `string/suffixarray#becaido` **AC** 50 筆 · 0.167s/5s (3%) | — | ✅ | test by caido, Lib-Checker Suffix Array |
-| `5_String/SA_Doubling.cpp` | 後綴陣列（倍增，短、好抄） | `string/suffixarray#doubling` **AC** 50 筆 · 0.216s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000（含週期串、字元 1～127），共 30 252 組 vs 暴力排序 | ✅ | 2026-12-07 放回書中：`SA_LCP_becaido` 的 `suffix_array()`（LCP 已在 LCP Array） |
-| `5_String/SAIS-C++20.cpp` | 後綴陣列（SA-IS，O(n)） | `string/suffixarray` **AC** 50 筆 · 0.181s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組 | ✅ | 2026-11-22 書中改用 SAIS.cpp（註解掉） |
+| `5_String/SADoubling.cpp` | 後綴陣列（倍增，短、好抄） | `string/suffixarray#doubling` **AC** 50 筆 · 0.216s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000（含週期串、字元 1～127），共 30 252 組 vs 暴力排序 | ✅ | 2026-12-07 放回書中：`SA_LCP_becaido` 的 `suffix_array()`（LCP 已在 LCP Array） |
 | `5_String/SAIS.cpp` | 後綴陣列（SA-IS，O(n)，最快；可不加 sentinel） | `string/suffixarray#sais` **AC** 50 筆 · 0.067s/5s (1%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組，加 sentinel 與不加各驗一次；3 個變異都抓得到 | ✅ | 2026-12-31 改成 Milmon 的寫法（49 → 32 行；型別存在字元最低位；名字盡量照舊，`id`/`pos` 意義改變）；速度與舊版相同 |
-| `5_String/LCP_Array.cpp` | 由 SA 求相鄰後綴的 LCP（Kasai） | `string/number_of_substrings#lcp` **AC** 24 筆 · 0.065s/5s (1%) | 30 000 組 n≤2000（含週期串）vs 直接比相鄰後綴 | ✅ | SA 由 SAIS 產生；2026-11-17 從 SA_LCP_becaido 拆出（倍增 SA 刪掉） |
-| `5_String/Aho-Corasick_Automaton.cpp` | 多模式字串比對、AC 自動機上 DP | `string/aho_corasick` **AC** 72 筆 · 0.369s/5s (7%) | `fail[]` vs 最長後綴節點、沿 `to[]` 累加 `cnt[]` vs 樸素出現次數、`count()` vs 每個節點字串的樸素出現次數，100 000 組（含 `reset()` 重用） | 需要外部 `N`、`C`；字元以 `'a'` 為基底；根是 0 | std_abs 原檔 + macro 契約（2026-09-30 取代舊版，檔名改正為 Automaton）；`cnt[]` 在 `build()` 後是「以該節點結尾的 pattern 數」；另加 `count(s)` 回傳每個節點字串在 `s` 裡的出現次數（取代舊版的 `ord[]`/`solve()`） |
+| `5_String/LCPArray.cpp` | 由 SA 求相鄰後綴的 LCP（Kasai） | `string/number_of_substrings#lcp` **AC** 24 筆 · 0.065s/5s (1%) | 30 000 組 n≤2000（含週期串）vs 直接比相鄰後綴 | ✅ | SA 由 SAIS 產生；2026-11-17 從 SA_LCP_becaido 拆出（倍增 SA 刪掉） |
+| `5_String/AhoCorasickAutomaton.cpp` | 多模式字串比對、AC 自動機上 DP | `string/aho_corasick` **AC** 72 筆 · 0.369s/5s (7%) | `fail[]` vs 最長後綴節點、沿 `to[]` 累加 `cnt[]` vs 樸素出現次數、`count()` vs 每個節點字串的樸素出現次數，100 000 組（含 `reset()` 重用） | 需要外部 `N`、`C`；字元以 `'a'` 為基底；根是 0 | std_abs 原檔 + macro 契約（2026-09-30 取代舊版，檔名改正為 Automaton）；`cnt[]` 在 `build()` 後是「以該節點結尾的 pattern 數」；另加 `count(s)` 回傳每個節點字串在 `s` 裡的出現次數（取代舊版的 `ord[]`/`solve()`） |
 | `5_String/MinimumRotation.cpp` | 字典序最小的循環位移 | — 無對應題 | 79 523 組（σ=3 n≤9 窮舉 + 週期串） | ✅ | test by CSES Minimal Rotation |
 | `5_String/LyndonFactorization.cpp` | Lyndon 分解（Duval，O(n)） | `string/lyndon_factorization` **AC** 23 筆 · 0.032s/5s (1%) | 79 524 組（σ=3 n≤9 窮舉 + 週期串），依定義檢查：接起來是 s、每段嚴格小於自己的真後綴、各段不遞增 | ✅ | std_abs 原檔 + macro 契約（Duval，2026-09-30 加入） |
-| `5_String/De_Bruijn_sequence.cpp` | 包含每個長 n 字恰一次的循環序列 | — 無對應題 | 423 組 (c,n,k)，每個長 n 字只出現一次，k = cⁿ 時前 cⁿ 個是循環序列；含 n = 3000、k ≤ 5；6 個變異抓到 5 個（剩下的等價） | ✅ | test by CF 102001 C；2026-12-06 改成回傳 `vector` |
-| `5_String/exSAM.cpp` | （多字串）後綴自動機：不同子串、出現次數 | `string/number_of_substrings` **AC** 24 筆 · 0.065s/5s (1%) | 20 000 組 1–4 個字串（長度 ≤ 8、字母 1–3 個）vs 暴力：每個不同子串的 `cnt` = 在所有字串的出現次數，沒有空狀態（`len[v] > len[link[v]]`）；另以 trie 依 BFS 序呼叫 `extend`，狀態數與 `cnt` 相同；`lcs(t)` 6 萬次 vs 暴力（t 的所有子串）。`extend` 4 個、`lcs` 3 個植入錯誤都抓得到 | 需要外部 `N`、`C` | test by CF 616 C, Lib-Checker Number of Substrings, local brute force |
+| `5_String/DeBruijnSequence.cpp` | 包含每個長 n 字恰一次的循環序列 | — 無對應題 | 423 組 (c,n,k)，每個長 n 字只出現一次，k = cⁿ 時前 cⁿ 個是循環序列；含 n = 3000、k ≤ 5；6 個變異抓到 5 個（剩下的等價） | ✅ | test by CF 102001 C；2026-12-06 改成回傳 `vector` |
+| `5_String/ExSAM.cpp` | （多字串）後綴自動機：不同子串、出現次數 | `string/number_of_substrings` **AC** 24 筆 · 0.065s/5s (1%) | 20 000 組 1–4 個字串（長度 ≤ 8、字母 1–3 個）vs 暴力：每個不同子串的 `cnt` = 在所有字串的出現次數，沒有空狀態（`len[v] > len[link[v]]`）；另以 trie 依 BFS 序呼叫 `extend`，狀態數與 `cnt` 相同；`lcs(t)` 6 萬次 vs 暴力（t 的所有子串）。`extend` 4 個、`lcs` 3 個植入錯誤都抓得到 | 需要外部 `N`、`C` | test by CF 616 C, Lib-Checker Number of Substrings, local brute force |
 | `5_String/PalTree.cpp` | 所有本質不同回文、回文分割 DP | `string/eertree` **AC** 24 筆 · 0.171s/5s (3%) | `process()`：3 000 組最小回文分割 vs O(n³) 暴力（另驗 `cnt`）、3 000 組 CF 906E（driver 直接走 `diff`/`slink`）vs 區間暴力（含套用反轉驗證）、n = 5e5 計時 | ✅ | test by APIO 2014 palindrome, Lib-Checker Eertree；2026-11-25 加 series link 與 `process()` |
 | `5_String/MainLorentz.cpp` | 枚舉所有平方串（tandem repeat） | `string/runenumerate` **AC** 24 筆 · 0.164s/5s (3%) | 20 000 組 n≤120（字母 1–4 個、含週期字串）vs 暴力：每個平方串恰回報一次，`N` 取最緊的 n/2 + 1 | 需要外部 `N`（> \|s\| / 2）與 Z-value 的 `Zalgo` | test by Lib-Checker Run Enumerate, local brute force |
 
@@ -107,94 +105,94 @@
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `6_Math/exgcd.cpp` | $ax + by = \gcd(a, b)$、模反元素 | — 無對應題 | 204 萬組含負數與 ±1e18；`a >= 0, b > 0` 時 `|x| <= b / g` | ✅ | test by NTUJ 110 (old version), local brute force |
-| `6_Math/floor_ceil.cpp` | 負數也正確的整數除法取 floor／ceil | — 無對應題 | 101 萬組含 INT 邊界 | ✅ | — |
-| `6_Math/floor_enumeration.cpp` | 枚舉 ⌊n/i⌋ 的 O(√n) 個區段 | `number_theory/enumerate_quotients` **AC** 26 筆 · 0.121s/5s (2%) | — | 片段，非獨立編譯單元 | test by Lib-Checker Enumerate Quotients |
+| `6_Math/Exgcd.cpp` | $ax + by = \gcd(a, b)$、模反元素 | — 無對應題 | 204 萬組含負數與 ±1e18；`a >= 0, b > 0` 時 `|x| <= b / g` | ✅ | test by NTUJ 110 (old version), local brute force |
+| `6_Math/FloorCeil.cpp` | 負數也正確的整數除法取 floor／ceil | — 無對應題 | 101 萬組含 INT 邊界 | ✅ | — |
+| `6_Math/FloorEnumeration.cpp` | 枚舉 ⌊n/i⌋ 的 O(√n) 個區段 | `number_theory/enumerate_quotients` **AC** 26 筆 · 0.121s/5s (2%) | — | 片段，非獨立編譯單元 | test by Lib-Checker Enumerate Quotients |
 | `6_Math/ModMin.cpp` | 最小 k 使 ak mod m 落在 [l, r] | `number_theory/min_of_mod_of_linear` **AC** 17 筆 · 0.265s/10s (3%) | 1 734 355 組 vs 暴力（m ≤ 60 窮舉，88 406 組無解） | ✅ | test by Lib-Checker Min of Mod of Linear |
-| `6_Math/Gaussian_gcd.cpp` | 高斯整數 gcd、把質數寫成兩平方和 | `number_theory/gcd_of_gaussian_integers` **AC** 12 筆 · 0.115s/5s (2%)<br>`number_theory/two_square_sum` **AC** 38 筆 · 0.065s/5s (1%) | 小座標 2 000 組：整除兩者且範數等於窮舉的最大公因數；大座標（到 1e18）2 萬組 $a = hx, b = hy$：$h \mid g$；兩平方：$p \equiv 1 \pmod 4$ 質數到 $4 \cdot 10^{18}$ 共 6 000 個，$N(\gcd(p, c+i)) = p$ | ✅ | test by Lib-Checker GCD of Gaussian Integers, Represent A Number As Two Square Sum |
+| `6_Math/GaussianGcd.cpp` | 高斯整數 gcd、把質數寫成兩平方和 | `number_theory/gcd_of_gaussian_integers` **AC** 12 筆 · 0.115s/5s (2%)<br>`number_theory/two_square_sum` **AC** 38 筆 · 0.065s/5s (1%) | 小座標 2 000 組：整除兩者且範數等於窮舉的最大公因數；大座標（到 1e18）2 萬組 $a = hx, b = hy$：$h \mid g$；兩平方：$p \equiv 1 \pmod 4$ 質數到 $4 \cdot 10^{18}$ 共 6 000 個，$N(\gcd(p, c+i)) = p$ | ✅ | test by Lib-Checker GCD of Gaussian Integers, Represent A Number As Two Square Sum |
 | `6_Math/NimProduct.cpp` | Nim 積（二維以上 Nim 類遊戲的 SG 值） | `number_theory/nim_product_64` **AC** 10 筆 · 0.365s/10s (4%) | Turning Corners 32×32 的 SG 暴力表（Tartan）、2 萬組 64 位元隨機值的體公理（交換、結合、對 xor 分配、a^(2^64−1) = 1） | ✅ | 2026-11-17 加入 |
 | `6_Math/Josephus.cpp` | 約瑟夫問題的倖存者（n 到 1e18） | — 無對應題 | n ≤ 300、k ≤ 400 vs 模擬；n ≤ 1e7 vs O(n) 遞迴；n 到 1e18（k ≤ 1000）vs 獨立實作與 k = 2 公式，共 123 300 組 | k > n 時遞迴深 n：n ≈ 3e5 會爆棧 | 2026-11-17 加入 |
-| `6_Math/Miller_Rabin.cpp` | 64 位元質數判定 | `number_theory/factorize` **AC** 31 筆 · 1.167s/10s (12%)<br>`number_theory/primality_test` **AC** 13 筆 · 0.316s/5s (6%) | 經 Pollard_Rho 的對拍（每個因數都要通過 `prime()`） | ✅ | test by NTUJ 1237, Lib-Checker Primality Test |
-| `6_Math/Linear_Equations.cpp` | 解線性方程組（含通解的基底） | `linear_algebra/system_of_linear_equations` **AC** 27 筆 · 0.265s/5s (5%) | 有理數、modint 各 3 000 組，驗 A·sol = b 且 basis 在核空間（1 239 + 1 322 組無解） | 需要外部 `MAXN` 與域型別 `T` | test by Lib-Checker System of Linear Equations (modint), local brute force (fraction) |
+| `6_Math/MillerRabin.cpp` | 64 位元質數判定 | `number_theory/factorize` **AC** 31 筆 · 1.167s/10s (12%)<br>`number_theory/primality_test` **AC** 13 筆 · 0.316s/5s (6%) | 經 Pollard_Rho 的對拍（每個因數都要通過 `prime()`） | ✅ | test by NTUJ 1237, Lib-Checker Primality Test |
+| `6_Math/LinearEquations.cpp` | 解線性方程組（含通解的基底） | `linear_algebra/system_of_linear_equations` **AC** 27 筆 · 0.265s/5s (5%) | 有理數、modint 各 3 000 組，驗 A·sol = b 且 basis 在核空間（1 239 + 1 322 組無解） | 需要外部 `MAXN` 與域型別 `T` | test by Lib-Checker System of Linear Equations (modint), local brute force (fraction) |
 | `6_Math/DeterminantAnyMod.cpp` | 任意模數（非質數）下的行列式 | `linear_algebra/matrix_det_arbitrary_mod` **AC** 20 筆 · 0.165s/5s (3%)<br>`linear_algebra/matrix_det` **AC** 25 筆 · 0.165s/5s (3%) | — | ✅ | 2026-11-17 收進書（原 `Determinant.cpp` 改寫：回傳行列式而非交換次數，m 任意） |
 | `6_Math/CharPoly.cpp`（不在書中） | 矩陣特徵多項式（O(n³)） | `linear_algebra/characteristic_polynomial` **AC** 28 筆 · 0.265s/10s (3%) | — | ✅ | 2026-11-17 加入（Hessenberg，O(n³)）；2026-11-21 拿出書（ICPC 少用：$A^k$ 用 BM、$\det(A+xB)$ 用插值） |
 | `6_Math/XorBasis.cpp` | 子集最大 xor、第 k 小 xor、區間 xor basis | — 無對應題 | 3 000 組、55 093 個區間查詢 vs 枚舉子集：每個前綴一份 basis 的區間最大 xor（含起始值 x）、整個 span 的第 k 小 | ✅ | 2026-11-17 加入（插入時間戳記版） |
-| `6_Math/Pollard_Rho.cpp` | 64 位元整數質因數分解 | `number_theory/factorize` **AC** 31 筆 · 0.069s/10s (1%)（2026-11-17 改 kactl 式批次 gcd，原本 1.167s） | 24 萬組：n ≤ 2·10⁵ 窮舉 vs 試除法、2ᵏ·p、隨機至 10¹⁸、兩個約 10⁹ 質數之積、質數平方與立方、Carmichael 數、連續呼叫累加 | 需要外部 `prime` | test by Lib-Checker Factorize |
-| `6_Math/Simplex_Algorithm.cpp` | 線性規劃 | — 無對應題 | 12 000 組 vs 頂點枚舉（最佳/無界/不可行）+ 275 組對偶 + 120 組「等式拆成兩列」（檢查可行、cx = 回傳值 ≥ c·x0） | 需要外部 `MAXN`、`MAXM`、`INF` | 2026-12-31 pivot 後把 |a| < 1e-9 歸零（等式拆兩列時舊版約 6% 答錯）；2026-11-18 改寫（見最後一節） |
-| `6_Math/chineseRemainder.cpp` | 合併同餘式（模數可不互質） | — 無對應題 | 724 575 組含非互質、無解、lcm 到 4e18（大 gcd、單一模數近 4e18）（**修溢位**） | 需要外部 `exgcd` | — |
-| `6_Math/fac_no_p.cpp` | 模 p^k 的組合數（extended Lucas） | `enumerative_combinatorics/binomial_coefficient` 無法驅動 | 44 960 組 vs 直接計算 | ✅ | test by luogu P4720 |
+| `6_Math/PollardRho.cpp` | 64 位元整數質因數分解 | `number_theory/factorize` **AC** 31 筆 · 0.069s/10s (1%)（2026-11-17 改 kactl 式批次 gcd，原本 1.167s） | 24 萬組：n ≤ 2·10⁵ 窮舉 vs 試除法、2ᵏ·p、隨機至 10¹⁸、兩個約 10⁹ 質數之積、質數平方與立方、Carmichael 數、連續呼叫累加 | 需要外部 `prime` | test by Lib-Checker Factorize |
+| `6_Math/SimplexAlgorithm.cpp` | 線性規劃 | — 無對應題 | 12 000 組 vs 頂點枚舉（最佳/無界/不可行）+ 275 組對偶 + 120 組「等式拆成兩列」（檢查可行、cx = 回傳值 ≥ c·x0） | 需要外部 `MAXN`、`MAXM`、`INF` | 2026-12-31 pivot 後把 |a| < 1e-9 歸零（等式拆兩列時舊版約 6% 答錯）；2026-11-18 改寫（見最後一節） |
+| `6_Math/ChineseRemainder.cpp` | 合併同餘式（模數可不互質） | — 無對應題 | 724 575 組含非互質、無解、lcm 到 4e18（大 gcd、單一模數近 4e18）（**修溢位**） | 需要外部 `exgcd` | — |
+| `6_Math/FacNoP.cpp` | 模 p^k 的組合數（extended Lucas） | `enumerative_combinatorics/binomial_coefficient` 無法驅動 | 44 960 組 vs 直接計算 | ✅ | test by luogu P4720 |
 | `6_Math/QuadraticResidue.cpp` | 質數模數下開根號 | `number_theory/sqrt_mod` **AC** 13 筆 · 0.065s/10s (1%) | 289 050 組（p < 2000 每個 a 窮舉 + 大質數植入解） | ✅ | test by Lib-Checker Sqrt Mod, local brute force |
 | `6_Math/PiCount.cpp` | ≤ n 的質數個數（n 到 1e11） | `number_theory/counting_primes` **AC** 31 筆 · 0.033s/5s (1%) | — | ✅ | test by luogu P7884, Lib-Checker Counting Primes |
 | `6_Math/DiscreteLog.cpp` | 離散對數 a^x ≡ b（mod m，可不互質） | `number_theory/discrete_logarithm_mod` **AC** 20 筆 · 0.264s/10s (3%) | 585 220 組（m ≤ 120 窮舉 + 植入解到 1e9；443 296 組無解） | ✅ | test by Lib-Checker Discrete Logarithm |
-| `6_Math/Berlekamp-Massey.cpp` | 由前若干項找最短線性遞迴式 | `other/find_linear_recurrence` **AC** 18 筆 · 0.214s/5s (4%) | 經 FastLinearRecursion 的對拍（BM 的結果要能重播整段數列）；與舊版比 200 000 組任意數列（含大量 0）：長度相同、新版都能重播 | ✅ | 照 kactl 改成 `int` + `add`/`sub`/`mul`/`Pow`（2026-11-21）；test by Lib-Checker Find Linear Recurrence |
+| `6_Math/BerlekampMassey.cpp` | 由前若干項找最短線性遞迴式 | `other/find_linear_recurrence` **AC** 18 筆 · 0.214s/5s (4%) | 經 FastLinearRecursion 的對拍（BM 的結果要能重播整段數列）；與舊版比 200 000 組任意數列（含大量 0）：長度相同、新版都能重播 | ✅ | 照 kactl 改成 `int` + `add`/`sub`/`mul`/`Pow`（2026-11-21）；test by Lib-Checker Find Linear Recurrence |
 
 ## Polynomial
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `7_Polynomial/Fast_Fourier_Transform.cpp` | 浮點卷積 | `convolution/convolution_mod_1000000007` **AC** 48 筆 · 0.369s/10s (4%) | `conv()`：500 組 vs 樸素卷積，最大誤差 1.5e-8（\|a_i\| ≤ 1e3）、1.1e-5（\|a_i\| ≤ 3e4） | ✅ | test by Lib-Checker Convolution mod 1e9+7 (through FFT Mod) |
-| `7_Polynomial/Fast_Fourier_Transform_Mod.cpp` | 任意模數卷積（如 1e9+7） | `convolution/convolution_mod_1000000007` **AC** 48 筆 · 0.369s/10s (4%) | — | 需要外部 `cplx` | test by Lib-Checker Convolution mod 1e9+7 |
-| `7_Polynomial/Number_Theory_Transform.cpp` | NTT 友善模數下的卷積 | `convolution/convolution_mod` **AC** 53 筆 · 0.326s/5s (7%)；另經 11 題多項式 LC（exp、pow、inv、log、sqrt、kth term、CompInv 等）全 AC | 經 Polynomial_Operation、FastLinearRecursion 的對拍（乘法 vs 暴力） | 需要外部 `MOD`/`G`/`N` 和 `add`/`sub`/`mul`/`Pow`；可用的 (mod, G, 2^k) 見下面的 NTT Primes 表 | std_abs 原檔 + macro 契約；test by Lib-Checker Convolution |
-| `7_Polynomial/Fast_Walsh_Transform.cpp` | OR／AND／XOR 卷積、子集卷積 | — 無對應題 | 書上三行 OR/AND/XOR 各留一行產生三份（`.pre.sh`）：各驗封閉式、逆變換、卷積定理；`subset_convolution` 3 000 組 mod 1e9+9 vs 樸素 $O(4^L)$，L = 0..6、值到 MOD − 1；L = 18 抽查 | 需要外部 `MOD`、`add`、`sub`、`mul` | test by luogu P6097, local brute force |
-| `7_Polynomial/Polynomial_Operation.cpp` | 冪級數 inv／log／exp／pow／sqrt、多項式除法、多點求值 | `polynomial/inv_of_formal_power_series` **AC** 25 筆 · 0.418s/10s (4%)<br>`polynomial/exp_of_formal_power_series` **AC** 26 筆 · 1.619s/10s (16%)<br>`polynomial/log_of_formal_power_series` **AC** 25 筆 · 0.668s/10s (7%)<br>`polynomial/pow_of_formal_power_series` **AC** 37 筆 · 2.227s/10s (22%)<br>`polynomial/sqrt_of_formal_power_series` **AC** 35 筆 · 1.120s/10s (11%)<br>`polynomial/polynomial_taylor_shift` **AC** 38 筆 · 0.268s/5s (5%)<br>`polynomial/shift_of_sampling_points_of_polynomial` **AC** 32 筆 · 0.668s/5s (13%)<br>`polynomial/compositional_inverse_of_formal_power_series` **AC** 23 筆 · 0.215s/10s (2%)<br>`polynomial/compositional_inverse_of_formal_power_series_large` **AC** 28 筆 · 3.674s/10s (37%) | `Divide`（$bq+r=a$）500 組、`Evaluate` vs Horner 300 組、`Interpolate` 來回 300 組、`TaylorShift` vs 直接代入 300 組、`SamplingShift` vs Lagrange 200 組、`power_proj` vs $O(n^2m)$ 樸素 250 組、`PolyPow` vs 連乘 3 000 組（含 $k = 0$、$a_0 = 0$）、`Sqrt` 平方回去 1 073 組、`CompInv` $f(g(x)) = x$ 樸素合成 20 000 組（$n$ = 1..40） | 需要外部 NTT、`QuadraticResidue`；`PolyPow` 要 `Pow(int, ll)`；`TaylorShift`/`SamplingShift` 要 `fac[]`/`ifac[]` | 從 std_abs 改短（2026-11-20） |
+| `7_Polynomial/FastFourierTransform.cpp` | 浮點卷積 | `convolution/convolution_mod_1000000007` **AC** 48 筆 · 0.369s/10s (4%) | `conv()`：500 組 vs 樸素卷積，最大誤差 1.5e-8（\|a_i\| ≤ 1e3）、1.1e-5（\|a_i\| ≤ 3e4） | ✅ | test by Lib-Checker Convolution mod 1e9+7 (through FFT Mod) |
+| `7_Polynomial/FastFourierTransformMod.cpp` | 任意模數卷積（如 1e9+7） | `convolution/convolution_mod_1000000007` **AC** 48 筆 · 0.369s/10s (4%) | — | 需要外部 `cplx` | test by Lib-Checker Convolution mod 1e9+7 |
+| `7_Polynomial/NumberTheoryTransform.cpp` | NTT 友善模數下的卷積 | `convolution/convolution_mod` **AC** 53 筆 · 0.326s/5s (7%)；另經 11 題多項式 LC（exp、pow、inv、log、sqrt、kth term、CompInv 等）全 AC | 經 Polynomial_Operation、FastLinearRecursion 的對拍（乘法 vs 暴力） | 需要外部 `MOD`/`G`/`N` 和 `add`/`sub`/`mul`/`Pow`；可用的 (mod, G, 2^k) 見下面的 NTT Primes 表 | std_abs 原檔 + macro 契約；test by Lib-Checker Convolution |
+| `7_Polynomial/FastWalshTransform.cpp` | OR／AND／XOR 卷積、子集卷積 | — 無對應題 | 書上三行 OR/AND/XOR 各留一行產生三份（`.pre.sh`）：各驗封閉式、逆變換、卷積定理；`subset_convolution` 3 000 組 mod 1e9+9 vs 樸素 $O(4^L)$，L = 0..6、值到 MOD − 1；L = 18 抽查 | 需要外部 `MOD`、`add`、`sub`、`mul` | test by luogu P6097, local brute force |
+| `7_Polynomial/PolynomialOperation.cpp` | 冪級數 inv／log／exp／pow／sqrt、多項式除法、多點求值 | `polynomial/inv_of_formal_power_series` **AC** 25 筆 · 0.418s/10s (4%)<br>`polynomial/exp_of_formal_power_series` **AC** 26 筆 · 1.619s/10s (16%)<br>`polynomial/log_of_formal_power_series` **AC** 25 筆 · 0.668s/10s (7%)<br>`polynomial/pow_of_formal_power_series` **AC** 37 筆 · 2.227s/10s (22%)<br>`polynomial/sqrt_of_formal_power_series` **AC** 35 筆 · 1.120s/10s (11%)<br>`polynomial/polynomial_taylor_shift` **AC** 38 筆 · 0.268s/5s (5%)<br>`polynomial/shift_of_sampling_points_of_polynomial` **AC** 32 筆 · 0.668s/5s (13%)<br>`polynomial/compositional_inverse_of_formal_power_series` **AC** 23 筆 · 0.215s/10s (2%)<br>`polynomial/compositional_inverse_of_formal_power_series_large` **AC** 28 筆 · 3.674s/10s (37%) | `Divide`（$bq+r=a$）500 組、`Evaluate` vs Horner 300 組、`Interpolate` 來回 300 組、`TaylorShift` vs 直接代入 300 組、`SamplingShift` vs Lagrange 200 組、`power_proj` vs $O(n^2m)$ 樸素 250 組、`PolyPow` vs 連乘 3 000 組（含 $k = 0$、$a_0 = 0$）、`Sqrt` 平方回去 1 073 組、`CompInv` $f(g(x)) = x$ 樸素合成 20 000 組（$n$ = 1..40） | 需要外部 NTT、`QuadraticResidue`；`PolyPow` 要 `Pow(int, ll)`；`TaylorShift`/`SamplingShift` 要 `fac[]`/`ifac[]` | 從 std_abs 改短（2026-11-20） |
 | `7_Polynomial/FastLinearRecursion.cpp` | 線性遞迴第 k 項（Bostan–Mori） | `other/kth_term_of_linearly_recurrent_sequence` **AC** 20 筆 · 3.573s/10s (36%) | BM → BostanMori 重播整段前綴，290 組（d = 1..20）共 9 166 項 | 需要外部 `Mul`、`ntt`（`Polynomial_Operation`、`Number_Theory_Transform`） | Bostan–Mori（2026-09-28 取代 std_abs 的 Kitamasa，原本 TLE 19.442s）；`c` 是 **0-based**，BM 的輸出可直接餵入 |
-| `7_Polynomial/Lagrange_Interpolation.cpp` | 已知 f(0..d) 求 f(x)，如 Σ i^k | — 無對應題 | 500 000 次求值 vs Horner（$d \le 300$；$x$ 含 $0..d$、近 $p$、到 $10^{18}$、負數；平移起點 $y_i = f(a+i)$ 查 $x - a$）、62 031 個 $\sum i^k$ vs 直接累加；$d = 10^6$ 0.013s | 需要外部 `MOD`/`add`/`sub`/`mul`、`ifac[]` 到 $d$ | 2026-11-22 取代 Value Polynomial；test by CF 622F（使用者送出 AC） |
-| `7_Polynomial/Value_Poly.cpp`（不在書中） | 以點值表示的多項式做前綴和、求值 | — 無對應題 | 431 189 組 vs 前綴和表 | 需要外部 `mint` | — |
+| `7_Polynomial/LagrangeInterpolation.cpp` | 已知 f(0..d) 求 f(x)，如 Σ i^k | — 無對應題 | 500 000 次求值 vs Horner（$d \le 300$；$x$ 含 $0..d$、近 $p$、到 $10^{18}$、負數；平移起點 $y_i = f(a+i)$ 查 $x - a$）、62 031 個 $\sum i^k$ vs 直接累加；$d = 10^6$ 0.013s | 需要外部 `MOD`/`add`/`sub`/`mul`、`ifac[]` 到 $d$ | 2026-11-22 取代 Value Polynomial；test by CF 622F（使用者送出 AC） |
+| `7_Polynomial/ValuePoly.cpp`（不在書中） | 以點值表示的多項式做前綴和、求值 | — 無對應題 | 431 189 組 vs 前綴和表 | 需要外部 `mint` | — |
 
 ## Geometry
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `8_Geometry/Default_code.cpp` | 幾何基本工具（點、內外積、方向、線段交） | — 無對應題 | projection/reflection/linearTransformation 30 萬組 vs complex | 片段，非獨立編譯單元 | — |
+| `8_Geometry/DefaultCode.cpp` | 幾何基本工具（點、內外積、方向、線段交） | — 無對應題 | projection/reflection/linearTransformation 30 萬組 vs complex | 片段，非獨立編譯單元 | — |
 | `8_Geometry/PointSegDist.cpp` | 點到線段距離 | — 無對應題 | 400 000 組 vs long double 投影 | ✅ | test by aizu oj CGL_2_D |
 | `8_Geometry/Heart.cpp` | 三角形外心、內心、重心、垂心 | `geo/minimum_enclosing_circle` **AC** 25 筆 · 0.033s/5s (1%) | 294 534 個三角形（外心/內心/重心/垂心性質） | ✅ | circenter test by Lib-Checker Minimum Enclosing Circle |
-| `8_Geometry/point_in_circle.cpp` | 點是否在三點外接圓內（exact） | — 無對應題 | 686 947 組，exact `__int128` 參考，含 |coord| ≤ 1e9 與恰好共圓（p 須 CCW） | ✅ | — |
-| `8_Geometry/Convex_hull.cpp` | 二維凸包 | `geo/static_convex_hull` **AC** 27 筆 · 0.118s/5s (2%) | — | ✅ | test by Zerojudge b398, Lib-Checker Static Convex Hull；2026-11-24 拿出書（版面），Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`；2026-12-06 改成回傳 `vector`；2026-12-07 放回書中 |
+| `8_Geometry/PointInCircle.cpp` | 點是否在三點外接圓內（exact） | — 無對應題 | 686 947 組，exact `__int128` 參考，含 |coord| ≤ 1e9 與恰好共圓（p 須 CCW） | ✅ | — |
+| `8_Geometry/ConvexHull.cpp` | 二維凸包 | `geo/static_convex_hull` **AC** 27 筆 · 0.118s/5s (2%) | — | ✅ | test by Zerojudge b398, Lib-Checker Static Convex Hull；2026-11-24 拿出書（版面），Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`；2026-12-06 改成回傳 `vector`；2026-12-07 放回書中 |
 | `8_Geometry/FarthestPair.cpp` | 最遠點對（旋轉卡尺） | `geo/furthest_pair` **AC** 46 筆 · 0.366s/5s (7%) | 29 975 個凸包（座標到 1e9、含共線）vs O(n²) | 需要外部 `pll` primitives | 2026-11-17 加入（旋轉卡尺）；2026-12-06 起 `hull()` 對同一點回傳 `{p}`，driver 不再先去重 |
 | `8_Geometry/PointInConvex.cpp` | 點是否在凸多邊形內（O(log n)） | — 無對應題 | 1 988 萬筆查詢（不可有共線頂點），含 |coord| ≤ 1e9、凸包到 95 786 點 | ✅ | test by CF 104114 B, CF 101242 J (World Finals' problem) |
-| `8_Geometry/minDistOfTwoConvex.cpp`（不在書中） | 兩凸多邊形的最近距離 | — 無對應題 | 40 000 組 vs exact 相交判斷 + long double 點到線段距離（17 927 組相交／相接、22 687 組有一邊是點或線段），含 |coord| ≤ 5e8；6 個變異抓到 5 個（剩下的等價） | 需要外部 `Minkowski`、`PointInConvex`；|coord| ≤ 5e8 | 2026-12-06 修：原本是 `pdd` 版，跟 `pll` 的 Minkowski 不相容，編譯不過 |
+| `8_Geometry/MinDistOfTwoConvex.cpp`（不在書中） | 兩凸多邊形的最近距離 | — 無對應題 | 40 000 組 vs exact 相交判斷 + long double 點到線段距離（17 927 組相交／相接、22 687 組有一邊是點或線段），含 |coord| ≤ 5e8；6 個變異抓到 5 個（剩下的等價） | 需要外部 `Minkowski`、`PointInConvex`；|coord| ≤ 5e8 | 2026-12-06 修：原本是 `pdd` 版，跟 `pll` 的 Minkowski 不相容，編譯不過 |
 | `8_Geometry/PointInPolygon.cpp` | 點在簡單多邊形內／上／外 | — 無對應題 | 131 萬筆查詢，隨機星形簡單多邊形（兩種方向），含 |coord| ≤ 1e9、n 到 1e5，vs exact 繞數與邊上判斷 | 需要外部 `pll` primitives | 2026-11-17 加入（射線法，回傳 1 / 0 / −1） |
 | `8_Geometry/TangentPointToHull.cpp` | 外部點到凸包的兩條切線（O(log n)） | — 無對應題 | 537 397 筆查詢，座標到 ±1e9；其中 21.5 萬筆 p 在頂點、8.9 萬筆在邊上（2026-11-17 起可在凸包上） | 需要外部 `cyc_tsearch` | test by CF 104114 B, CF 101242 J (World Finals' problem) |
-| `8_Geometry/Intersection_of_line_and_convex.cpp` | 直線與凸包的交點（O(log n)） | — 無對應題 | 558 997 條線，含過頂點/貼邊 | 需要外部 `cyc_tsearch`；`SZ(C) >= 3` | test by aizu CGL_4_C, probably not enough |
-| `8_Geometry/minMaxEnclosingRectangle.cpp` | 包住點集的最小／最大面積矩形 | — 無對應題 | 3 000 組，其中 856 組凸包是點或線段（**修 bug**：acos NaN 丟掉最大值，改封閉式；2026-12-06 單點越界） | 需要外部 `hull` | test by UVA 819 |
-| `8_Geometry/Vector_in_poly.cpp` | 從頂點出發的方向是否指向多邊形內部 | — 無對應題 | 1 832 940 組含凹角/180°，其中 904 740 組 |coord| ≤ 1e9 | ✅ | test by qoj 5479 |
+| `8_Geometry/IntersectionOfLineAndConvex.cpp` | 直線與凸包的交點（O(log n)） | — 無對應題 | 558 997 條線，含過頂點/貼邊 | 需要外部 `cyc_tsearch`；`SZ(C) >= 3` | test by aizu CGL_4_C, probably not enough |
+| `8_Geometry/MinMaxEnclosingRectangle.cpp` | 包住點集的最小／最大面積矩形 | — 無對應題 | 3 000 組，其中 856 組凸包是點或線段（**修 bug**：acos NaN 丟掉最大值，改封閉式；2026-12-06 單點越界） | 需要外部 `hull` | test by UVA 819 |
+| `8_Geometry/VectorInPoly.cpp` | 從頂點出發的方向是否指向多邊形內部 | — 無對應題 | 1 832 940 組含凹角/180°，其中 904 740 組 |coord| ≤ 1e9 | ✅ | test by qoj 5479 |
 | `8_Geometry/PolyUnion.cpp` | 多個簡單多邊形的聯集面積 | — 無對應題 | 20 000 組 vs 精確 slab 分解（含重複多邊形） | ✅ | test by CF 101673 A |
-| `8_Geometry/Polar_Angle_Sort.cpp` | 依極角排序 | `geo/sort_points_by_argument` **AC** 21 筆 · 0.117s/5s (2%) | 經 Half_plane_intersection、HPIGeneralLine、rotatingSweepLine、Triangulation_Vonoroi 的對拍（`cmp()`） | ✅ | test by NTUJ 2270, Lib-Checker Sort Points by Argument |
-| `8_Geometry/Half_plane_intersection.cpp` | 半平面交 | — 無對應題 | 56 016 組 vs exact 有理數暴力（含空/零面積），n 到 1e5 | 需要外部 `cmp`；書中 double 前置只到 |coord| ≈ 3.3e7（1e9 會把近平行線當平行），整數前置到 1e9 | test by qoj 2162 (World Finals' problem) |
+| `8_Geometry/PolarAngleSort.cpp` | 依極角排序 | `geo/sort_points_by_argument` **AC** 21 筆 · 0.117s/5s (2%) | 經 Half_plane_intersection、HPIGeneralLine、rotatingSweepLine、Triangulation_Vonoroi 的對拍（`cmp()`） | ✅ | test by NTUJ 2270, Lib-Checker Sort Points by Argument |
+| `8_Geometry/HalfPlaneIntersection.cpp` | 半平面交 | — 無對應題 | 56 016 組 vs exact 有理數暴力（含空/零面積），n 到 1e5 | 需要外部 `cmp`；書中 double 前置只到 |coord| ≈ 3.3e7（1e9 會把近平行線當平行），整數前置到 1e9 | test by qoj 2162 (World Finals' problem) |
 | `8_Geometry/HPIGeneralLine.cpp` | 半平面交（整數一般式直線，精確） | — 無對應題 | 56 012 組 vs exact 有理數暴力，格點直線到 1e9、n 到 1e5 | 需要外部 `cmp`；書中 double 前置只到 ≈ 3.3e7；`cov()` 直接比較 `__int128`（2026-11-22 修：原本 `sign(ll)` 會截斷） | — |
-| `8_Geometry/rotatingSweepLine.cpp` | 對所有方向依投影排序點（O(n² log n)） | — 無對應題 | 2 173 組一般位置（前提：無三點共線） | 需要外部 `cmp` | — |
-| `8_Geometry/Minimum_Enclosing_Circle.cpp` | 最小覆蓋圓（期望 O(n)） | `geo/minimum_enclosing_circle` **AC** 25 筆 · 0.033s/5s (1%) | 20 000 組 vs O(n⁴) 暴力（重複點、全部共線、單點、|coord| ≤ 1e9）（**修 bug**：重複點在大座標會 NaN） | 需要外部 `circenter` | test by TIOJ 1093, Lib-Checker Minimum Enclosing Circle |
-| `8_Geometry/Intersection_of_two_circles.cpp` | 兩圓交點 | — 無對應題 | 398 738 組含精確相切（同圓回傳 NaN） | ✅ | test by TIOJ 1503；2026-11-25 函式 `CCinter` 改名 `circleInter` |
-| `8_Geometry/Intersection_of_polygon_and_circle.cpp` | 多邊形與圓的交集面積 | — 無對應題 | 6 252 組 vs 數值積分（含格點、頂點在圓上、圓心在頂點／邊的直線上、重複頂點、座標 1e6），每組再驗平移、繞 O 旋轉、換起點＋反向、縮放 2^e 不變；3 000 次切割（101 618 塊，含三角形、共線點、重複點、零面積尖刺、節點在 O 或圓上，座標到 1e9、r 小到 1e-6）總和 = πr²；20 000 次直線切圓 vs 精確弓形面積（含 h = r(1 ± 1e-16…1e-3)）；10 個變異抓到 5 個，其餘 2 個等價、3 個只把 u、v 沿邊稍微移動（面積對此只有二階變化） | ✅ | test by HDU 2892；2026-12-06 改 kactl `circlePoly` |
-| `8_Geometry/Intersection_of_line_and_circle.cpp` | 直線與圓的交點 | — 無對應題 | 299 352 組 | ✅ | test by kactl stress-tests |
-| `8_Geometry/Tangent_line_of_two_circles.cpp` | 兩圓公切線 | — 無對應題 | 300 000 組 | ✅ | — |
+| `8_Geometry/RotatingSweepLine.cpp` | 對所有方向依投影排序點（O(n² log n)） | — 無對應題 | 2 173 組一般位置（前提：無三點共線） | 需要外部 `cmp` | — |
+| `8_Geometry/MinimumEnclosingCircle.cpp` | 最小覆蓋圓（期望 O(n)） | `geo/minimum_enclosing_circle` **AC** 25 筆 · 0.033s/5s (1%) | 20 000 組 vs O(n⁴) 暴力（重複點、全部共線、單點、|coord| ≤ 1e9）（**修 bug**：重複點在大座標會 NaN） | 需要外部 `circenter` | test by TIOJ 1093, Lib-Checker Minimum Enclosing Circle |
+| `8_Geometry/IntersectionOfTwoCircles.cpp` | 兩圓交點 | — 無對應題 | 398 738 組含精確相切（同圓回傳 NaN） | ✅ | test by TIOJ 1503；2026-11-25 函式 `CCinter` 改名 `circleInter` |
+| `8_Geometry/IntersectionOfPolygonAndCircle.cpp` | 多邊形與圓的交集面積 | — 無對應題 | 6 252 組 vs 數值積分（含格點、頂點在圓上、圓心在頂點／邊的直線上、重複頂點、座標 1e6），每組再驗平移、繞 O 旋轉、換起點＋反向、縮放 2^e 不變；3 000 次切割（101 618 塊，含三角形、共線點、重複點、零面積尖刺、節點在 O 或圓上，座標到 1e9、r 小到 1e-6）總和 = πr²；20 000 次直線切圓 vs 精確弓形面積（含 h = r(1 ± 1e-16…1e-3)）；10 個變異抓到 5 個，其餘 2 個等價、3 個只把 u、v 沿邊稍微移動（面積對此只有二階變化） | ✅ | test by HDU 2892；2026-12-06 改 kactl `circlePoly` |
+| `8_Geometry/IntersectionOfLineAndCircle.cpp` | 直線與圓的交點 | — 無對應題 | 299 352 組 | ✅ | test by kactl stress-tests |
+| `8_Geometry/TangentLineOfTwoCircles.cpp` | 兩圓公切線 | — 無對應題 | 300 000 組 | ✅ | — |
 | `8_Geometry/CircleCover.cpp` | 被至少 k 個圓覆蓋的面積 | — 無對應題 | 1 500 組 vs 數值積分（修未定義 `pi`） | 需要外部 `circleInter` | test by TIOJ 1503；2026-11-24 改寫成函式 `circleCover(vector<Cir>)` 回傳 `a[k]`（58 → 36 行） |
-| `8_Geometry/3Dpoint.cpp` | 三維幾何基本工具 | — 無對應題 | 200 000 組 | ✅ | test by HDU 3662 |
+| `8_Geometry/3DPoint.cpp` | 三維幾何基本工具 | — 無對應題 | 200 000 組 | ✅ | test by HDU 3662 |
 | `8_Geometry/Convexhull3D.cpp` | 三維凸包 | — 無對應題 | 8 693 個凸包：|coord| ≤ 65 000 vs O(n⁴) 暴力，n ≤ 2000 驗結構（**修編譯錯誤**） | 需要外部 `Point`；double、eps 1e-8，|coord| ≤ 6.5e4 才保證精確（1e6 會錯） | 2026-12-31 `flag` 矩陣改成可見邊的 `set`（59 → 53 行，記憶體 O(面數)，快 2–10 倍）；test by HDU 3662, Ptz. Summer 2023 olmrgcsi And His Friends' Contest K；2026-11-24 縮短（66 → 59 行，介面不變） |
-| `8_Geometry/DelaunayTriangulation_dq.cpp` | Delaunay 三角剖分（O(n log n)） | — 無對應題 | 5 012 組 exact 驗空圓性質，n 到 1e5、近共圓（需外部 `seg_strict_intersect`） | 需要外部 `N`；書中 double 前置只到 |coord| ≈ 3.3e7，整數前置到 1e9 | test by Zerojudge b370, TIOJ 1310 |
-| `8_Geometry/Triangulation_Vonoroi.cpp` | 由 Delaunay 建 Voronoi 圖 | — 無對應題 | 1 902 組 / 239 202 個 cell vs 全部中垂線裁切，n 到 1e5 | 需要外部 `tool`；書中 double 前置只到 |coord| ≈ 3.3e7，整數前置到 1e9 | test by CF 104555 J, NPSC 2018 territory |
-| `8_Geometry/Minkowski_Sum.cpp` | 兩凸包的 Minkowski 和 | — 無對應題 | 12 000 組 vs 所有和的凸包（其中 5 188 組有一邊的凸包是點或線段，都 assert），含 101 組 |coord| ≤ 1e9、1e5 點；5 個變異都抓到（另 3 個拿掉指標走完的判斷，輸入合法時等價）；舊版在線段輸入會被抓到 | 需要外部 `hull`（嚴格凸、逆時針、p[0] 為最小點）；A、B 非空、|coord| ≤ 1e9 | test by Zerojudge b398；2026-12-06 平行邊同時前進，拿掉最後的 `hull(C)` |
+| `8_Geometry/DelaunayTriangulationDq.cpp` | Delaunay 三角剖分（O(n log n)） | — 無對應題 | 5 012 組 exact 驗空圓性質，n 到 1e5、近共圓（需外部 `seg_strict_intersect`） | 需要外部 `N`；書中 double 前置只到 |coord| ≈ 3.3e7，整數前置到 1e9 | test by Zerojudge b370, TIOJ 1310 |
+| `8_Geometry/TriangulationVonoroi.cpp` | 由 Delaunay 建 Voronoi 圖 | — 無對應題 | 1 902 組 / 239 202 個 cell vs 全部中垂線裁切，n 到 1e5 | 需要外部 `tool`；書中 double 前置只到 |coord| ≈ 3.3e7，整數前置到 1e9 | test by CF 104555 J, NPSC 2018 territory |
+| `8_Geometry/MinkowskiSum.cpp` | 兩凸包的 Minkowski 和 | — 無對應題 | 12 000 組 vs 所有和的凸包（其中 5 188 組有一邊的凸包是點或線段，都 assert），含 101 組 |coord| ≤ 1e9、1e5 點；5 個變異都抓到（另 3 個拿掉指標走完的判斷，輸入合法時等價）；舊版在線段輸入會被抓到 | 需要外部 `hull`（嚴格凸、逆時針、p[0] 為最小點）；A、B 非空、|coord| ≤ 1e9 | test by Zerojudge b398；2026-12-06 平行邊同時前進，拿掉最後的 `hull(C)` |
 | `8_Geometry/ClosestPair.cpp` | 最近點對 | `geo/closest_pair` **AC** 29 筆 · 0.467s/5s (9%) | — | ✅ | test by Lib-Checker Closest Pair |
 
 ## Else
 
 | 模版 | 用途 | Library Checker | 本地對拍 | 單檔編譯 | 書上標註 |
 |---|---|---|---|---|---|
-| `9_Else/cyc_tsearch.cpp` | 循環單峰序列的三分搜（凸包切線等的工具） | — 無對應題 | 100 000 組 | ✅ | test by local brute force |
-| `9_Else/Mos_Algorithm_With_modification.cpp` | 離線區間查詢加單點修改（帶修莫隊） | — 無對應題 | 3 000 組 6 萬筆查詢（**原本編不過** + `R = -1`） | 需要外部 `blk` | — |
-| `9_Else/Mos_Algorithm_On_Tree.cpp` | 離線樹上路徑查詢（樹上莫隊） | — 無對應題 | 3 000 棵樹 6 萬筆查詢（**原本編不過** + `R = -1`） | 需要外部 `LCA` | — |
+| `9_Else/CycTsearch.cpp` | 循環單峰序列的三分搜（凸包切線等的工具） | — 無對應題 | 100 000 組 | ✅ | test by local brute force |
+| `9_Else/MosAlgorithmWithModification.cpp` | 離線區間查詢加單點修改（帶修莫隊） | — 無對應題 | 3 000 組 6 萬筆查詢（**原本編不過** + `R = -1`） | 需要外部 `blk` | — |
+| `9_Else/MosAlgorithmOnTree.cpp` | 離線樹上路徑查詢（樹上莫隊） | — 無對應題 | 3 000 棵樹 6 萬筆查詢（**原本編不過** + `R = -1`） | 需要外部 `LCA` | — |
 | `9_Else/HilbertCurve.cpp` | 莫隊查詢排序（Hilbert 序） | — 無對應題 | n≤2^10 窮舉 + 2^30 隨機 | ✅ | — |
 | `9_Else/DynamicConvexTrick.cpp` | 任意順序加直線、查最大值 | `data_structure/line_add_get_min` **AC** 15 筆 · 0.167s/5s (3%) | — | ✅ | test by TIOJ 1921, Lib-Checker Line Add Get Min |
-| `9_Else/All_LCS.cpp` | t 的每個子字串與 s 的每個前綴的 LCS | `string/prefix_substring_lcs` **AC** 11 筆 · 0.115s/5s (2%) | — | ✅ | test by Lib-Checker Prefix-Substring LCS |
+| `9_Else/AllLCS.cpp` | t 的每個子字串與 s 的每個前綴的 LCS | `string/prefix_substring_lcs` **AC** 11 筆 · 0.115s/5s (2%) | — | ✅ | test by Lib-Checker Prefix-Substring LCS |
 | `9_Else/DLX.cpp`（不在書中） | 精確覆蓋（數獨類搜尋） | — 無對應題 | — | 需要外部 `NN` | test by TIOJ 1333, 1381 |
 | `9_Else/MatroidIntersection.cpp` | （帶權）擬陣交 | — 無對應題（NTU PK 2019 A Cool Problem 本地對拍：兩組範例 + 2 000 組 vs 窮舉，N = 50、M = 210 為 0.005s） | 4 000 組 × 每個大小 k（圖擬陣 ∩ 分割擬陣，n ≤ 7、m ≤ 12，權重全 0／小（大量平手）／±1e6）共 15 943 次 vs 2^m 窮舉 | ✅ | test by local brute force (graphic x colourful, weighted, every size k); NTU PK 2019 A (local only) |
 | `9_Else/AdaptiveSimpson.cpp` | 數值積分 | — 無對應題 | 40 000 個積分 | ✅ | test by CF 101193J, 100553D |
-| `9_Else/simulated_annealing.cpp` | 模擬退火 | — 無對應題 | — | 片段，非獨立編譯單元 | — |
-| `9_Else/tree_hash.cpp` | 有根樹同構 | `tree/rooted_tree_isomorphism_classification` **AC** 17 筆 · 0.166s/5s (3%) | — | 需要外部 `G`、`N` | test by CSES Tree Isomorphism I, Lib-Checker Rooted Tree Isomorphism Classification |
+| `9_Else/SimulatedAnnealing.cpp` | 模擬退火 | — 無對應題 | — | 片段，非獨立編譯單元 | — |
+| `9_Else/TreeHash.cpp` | 有根樹同構 | `tree/rooted_tree_isomorphism_classification` **AC** 17 筆 · 0.166s/5s (3%) | — | 需要外部 `G`、`N` | test by CSES Tree Isomorphism I, Lib-Checker Rooted Tree Isomorphism Classification |
 | `9_Else/BinarySearchOnFraction.cpp` | 分母 ≤ N 的分數上二分搜（Stern–Brocot） | `number_theory/rational_approximation` **AC** 28 筆 · 0.123s/5s (2%) | 4 680 組 N ≤ 30 窮舉 + 10 萬組 N ≤ 1e18（Farey 相鄰檢查） | ✅ | test by ABC 333 G after adjusted to int128, Lib-Checker Rational Approximation, local brute force |
-| `9_Else/1d1d.cpp` | dp[i] = min dp[j] + w(j, i)，w 滿足四邊形不等式（O(n log n)） | — 無對應題 | 區段 deque 版：convex、concave 各 20 000 組 vs O(n²)，n ≤ 400、大量平手 | 需要外部 `N`、`w` | — |
-| `9_Else/smawk.cpp` | 完全單調矩陣每列最小值（O(n + m)） | `convolution/min_plus_convolution_convex_arbitrary#smawk` **AC** 41 筆 | 30 000 組完全單調矩陣求每列最小值 vs 暴力（Monge 型 + min-plus 斜帶） | ✅ | test by Lib-Checker Min Plus Convolution (Convex and Arbitrary) |
-| `9_Else/min_plus_convolution.cpp` | 凸序列與任意序列的 min-plus 卷積 | `convolution/min_plus_convolution_convex_arbitrary` **AC** 41 筆 · 0.119s/5s (2%) | 15 000 組 vs 暴力與 SMAWK 交叉比對（在 SMAWK 的對拍裡） | 需要外部 `INF` | test by Library Checker Min Plus Convolution (Convex and Arbitrary) |
+| `9_Else/1D1D.cpp` | dp[i] = min dp[j] + w(j, i)，w 滿足四邊形不等式（O(n log n)） | — 無對應題 | 區段 deque 版：convex、concave 各 20 000 組 vs O(n²)，n ≤ 400、大量平手 | 需要外部 `N`、`w` | — |
+| `9_Else/SMAWK.cpp` | 完全單調矩陣每列最小值（O(n + m)） | `convolution/min_plus_convolution_convex_arbitrary#smawk` **AC** 41 筆 | 30 000 組完全單調矩陣求每列最小值 vs 暴力（Monge 型 + min-plus 斜帶） | ✅ | test by Lib-Checker Min Plus Convolution (Convex and Arbitrary) |
+| `9_Else/MinPlusConvolution.cpp` | 凸序列與任意序列的 min-plus 卷積 | `convolution/min_plus_convolution_convex_arbitrary` **AC** 41 筆 · 0.119s/5s (2%) | 15 000 組 vs 暴力與 SMAWK 交叉比對（在 SMAWK 的對拍裡） | 需要外部 `INF` | test by Library Checker Min Plus Convolution (Convex and Arbitrary) |
 | `9_Else/BitsetLCS.cpp` | 大 n、m 的 LCS 長度（bitset，O(nm/64)） | — 無對應題 | 10 000 組 vs O(nm) DP（需自備 bitset 型別） | 需要外部 `cin` | — |
 
 ---
@@ -202,8 +200,9 @@
 ## 總計
 
 - 收錄模版：**116**（上面各章主表中在書裡的列；不含 `typo_check.sh`、`stress.sh`、`Primes`、`misc.py`）
+- `codebook/` 共 162 個檔案（2026-12-31 清理後；原 199）
 - 有 Library Checker AC 的：**59**
-- 有本地對拍的：**102**（書中模版被至少一個 `verify/stress/` 檔 `#include` 的，加上用 `.pre.sh`／prelude 測的 Fast_Walsh_Transform、Default_code；`verify/stress/` 共 112 個測試，其中 15 個只測書外模版）
+- 有本地對拍的：**102**（書中模版被至少一個 `verify/stress/` 檔 `#include` 的，加上用 `.pre.sh`／prelude 測的 Fast_Walsh_Transform、Default_code；`verify/stress/` 共 110 個測試，其中 12 個只測書外模版）
 - 兩種自動測試都沒有的：**4**（black_magic、Pragma、sanitize_fixer、simulated_annealing；都是片段或工具檔）
 
 ## 2026-09-27：stress test + 排版
@@ -367,6 +366,11 @@
 - **Centroid Decomposition**：移出書（comment out）。
 
 ## 2026-12-31
+- **檔名統一成 CamelCase、刪掉久未使用的模版**（參考 kactl、ckiseki、std_abs 等七個隊伍的 codebook，都以 CamelCase 為主、縮寫保留）。
+  - 改名 84 個：底線、連字號去掉、每個字首大寫，縮寫保留（`Maximum_Weight_Matching.cpp` → `MaximumWeightMatching.cpp`、`link_cut_tree.cpp` → `LinkCutTree.cpp`、`Aho-Corasick_Automaton.cpp` → `AhoCorasickAutomaton.cpp`、`BIT_kth.cpp` → `BITKth.cpp`）；`.sh`／`.py` 不改。對拍檔跟著改名，`content.tex`、`MAP.tsv`、driver、prelude、`make_note.py` 與上表一併更新；本節以前的紀錄與 `docs/` 保留舊檔名。
+  - 刪除 31 個：沒有測試、且 2025 年以前就不在 PDF 裡（或從未收錄）的檔案（如 `Dinic`、`isap`、`Segment_Tree`、`SAIS-old`、`Minimum_Weight_Matching_wrong`、`floor_sum`）。依 `content.tex` 的 264 個版本判斷每個檔案最後一次在書中的日期。同條件的 `SchreierSims`、`Trapezoidalization` 保留（書中沒有替代品）。
+  - 另刪 6 個已被書中模版取代的：`SA_LCP_becaido`（→ `SAIS` + `LCPArray`、`SADoubling`）、`SAIS-C++20`（→ `SAIS`）、`9_Else/ManhattanMST`（→ `2_Graph/ManhattanMST`）、`SAM`（→ `ExSAM`）、`Maximum_Clique_Dyn`（→ `MaximumClique`）、`Minimum_Clique_Cover`（→ `ChromaticNumber`），連同 2 個 driver、3 個對拍與 MAP 列。
+  - 驗證：110 個對拍全過，66 個 driver 都能編譯，PDF 仍 25 頁，內容只差 `SanitizeFixer.cpp` 註解裡的自身檔名。
 - **Simplex 修正確性**：等式寫成兩列（a·x ≤ s、−a·x ≤ −s）時，pivot 後留下的 1e-8 級雜訊會被當成 pivot，tableau 爆掉。與 scipy HiGHS 比 300 組這類 LP：舊版答錯 20 組（約 6%，多數回傳 −1e9 以下的垃圾），pivot 後把 |a| < 1e-9 歸零後 0 組（改一行）。門檻 1e-11～1e-9 都過，1e-12、1e-7 會錯。其他九類 LP（稠密、稀疏、流、指派、覆蓋、高、寬、大量小題）答案與 HiGHS 相同、速度不變。對拍新增 120 組等式 LP（`MAXN`/`MAXM` 加大到 700/300），舊版第一組就抓到。
 - **Simplex 壓縮**（59 → 53 行，邏輯不變）：消去重複的 `if (j != s)`、`min_element` 找最負的 b、幾個短敘述合併成一行。九類 LP 27 組的目標值與 pivot 數與壓縮前完全相同。曾試 UOJ 式初始化（b < 0 時直接在該列挑負數 pivot，46 行）：沒有終止保證，實測 cover、混號（不可行）與大量小題都卡死，不採用。
 - **Maximum Weight Matching 改成 baluteshih（gist f6b16294）的寫法**，取代原檔：144 → 93 行，O(n³)。介面不變（1-based、`add_edge(u, v, w)`、`solve()` 回傳 {weight, size}、`match[u]` 為 0 表示沒配）；重邊現在取最大權，`solve()` 可重複呼叫。名字盡量沿用舊的（`edge`、`st`、`flo`、`lab`、`slk`、`set_st`、`set_match`、`E`），點 0 當「不配」的虛擬點。和 gist 的差別：(1) gist 的平手規則實測多餘，已刪；(2) `g` 改存舊版的 `edge {u, v, w}`，`E` 只讀一格（gist 讀 `g[x][y]`、`g[y][x]`、`w[u][v]` 三處，cache miss 多）；(3) 建花時改成逐列掃 `g`。曾試「所有自由點同時長樹」（舊版做法）：LC complete_mandist 變快，但自己生成的 20 組（稠密小權、稀疏、三角形鏈、小團塊等）多數慢 5–17 倍，不採用。速度：LC 最慢 0.315s（complete_mandist，舊版 0.19s，唯一較慢的一組）；自生成 20 組 n = 500／1000 全部比舊版快（geo n = 1000：2.39 → 1.83s；sparse：0.25 → 0.02s）。LC AC、對拍 30 000 組、5 個變異全抓到。

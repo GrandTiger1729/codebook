@@ -2,7 +2,8 @@
 #include "stress.h"
 #include "5_String/SAIS.cpp"
 
-// usage: letters mapped to >= 1, a unique 0 sentinel appended; result[0] == n (the sentinel)
+// usage 1: letters mapped to >= 1, a unique 0 sentinel appended; result[0] == n (the sentinel)
+// usage 2: letters in [0, K) as is, no sentinel
 vector<int> brute(const vector<int> &s) {
   int n = s.size(); vector<int> sa(n); iota(sa.begin(), sa.end(), 0);
   sort(sa.begin(), sa.end(), [&](int a, int b) {
@@ -11,6 +12,9 @@ vector<int> brute(const vector<int> &s) {
 }
 void check(vector<int> s) {
   vector<int> want = brute(s);
+  vector<int> raw = s; // also without the sentinel, letters from 0
+  for (int &x : raw) x--;
+  assert(sais(raw, *max_element(s.begin(), s.end())) == want);
   s.pb(0);
   vector<int> got = sais(s, *max_element(s.begin(), s.end()) + 1);
   assert((int)got.size() == (int)s.size() && got[0] == (int)s.size() - 1);

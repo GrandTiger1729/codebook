@@ -40,7 +40,7 @@
 | `2_Graph/Virtual_Tree.cpp` | 多組關鍵點查詢，把樹壓成 O(k) 點再做 DP | — 無對應題 | 150 000 筆查詢 n≤40 vs 暴力（含重複 key、邊的順序與根） | ✅ | test by local brute force (old stack version: luogu P2495) |
 | `2_Graph/Maximum_Clique.cpp` | 最大團／最大獨立集，n ≲ 100 | `graph/maximum_independent_set` **AC** 16 筆 · 0.004s/5s (0%) | 6 000 組 n≤60，答案 + `sol[]` 驗證 | 需要外部 `N` | driver 對補圖找最大團；舊版 test by TIOJ 1978, CF 101221 I (World Finals' problem) |
 | `2_Graph/MinimumSteinerTree.cpp` | 連通 k ≲ 10 個指定點的最小權樹 | `graph/minimum_steiner_tree` **AC** 24 筆 · 0.114s/5s (2%) | 16 000 組多重圖 n ≤ 8、T ≤ 5 vs 枚舉點集 + Prim（8 047 組有 `vcst`、5 411 組 W=1e9、3 486 組不連通），並驗 `ans` 是連通所有 terminal 的樹 | 需要外部 `N`、`T`、`INF` | test by luogu P6192, Lib-Checker Minimum Steiner Tree, local brute force |
-| `2_Graph/Dominator_Tree.cpp` | 有向圖中「從根出發必經的點」 | `graph/dominatortree` **AC** 13 筆 · 0.115s/5s (2%) | 60 000 張圖 n ≤ 9 vs 窮舉（刪點看可達性；含重邊、自環、走不到的點） | 需要全域 `adj` | test by CF 100513 L, Lib-Checker Dominator Tree |
+| `2_Graph/Dominator_Tree.cpp` | 有向圖中「從根出發必經的點」 | `graph/dominatortree` **AC** 13 筆 · 0.114s/5s (2%) | 60 000 張圖 n ≤ 9 vs 窮舉（刪點看可達性；含重邊、自環、走不到的點） | 需要全域 `adj` | 2026-12-31 改成 Milmon 的寫法（42 → 35 行；名字照舊，`pa`/`semi`/`best` 改以點編號索引，`find` 只壓縮已處理的祖先）；test by CF 100513 L（舊版）, Lib-Checker Dominator Tree |
 | `2_Graph/Minimum_Arborescence_fast.cpp` | 有向圖最小樹形圖（O(m log n)） | `graph/directedmst` **AC** 12 筆 · 0.065s/5s (1%) | 3 萬張 n ≤ 6 隨機多重圖 vs 暴力（16 933 張無解、5 117 張 n = 1）+ 2 萬張 n ≤ 40 多重圖 vs O(nm) Chu–Liu/Edmonds：有解 iff 回傳 n − 1 條邊，且是以 root 為根的樹、權重最小；6 個植入錯誤都抓得到 | 需要外部 `DSU`（`Union(x, y)` 要讓 x 當根） | test by luogu P4716, Lib-Checker Directed MST |
 | `2_Graph/ManhattanMST.cpp` | 平面點以曼哈頓距離的 MST（O(n log n)） | `geo/manhattanmst` **AC** 16 筆 · 0.314s/5s (6%) | 20 000 組 n ≤ 200（座標到 ±1e9、大量重點）+ Kruskal vs O(n²) Prim；每條邊權正確、至多 4n 條 | ✅ | 2026-11-17 加入（kactl 演算法；取代 `9_Else` 裡沒收錄、不能編譯的舊版） |
 | `2_Graph/BipolarOrientation.cpp` | st-numbering：把點排序使每點前後都有鄰居 | — 無對應題 | 20 萬張隨機多重圖 n ≤ 60，其中 93 582 張加 (s, t) 後點雙連通：結果是排列、s 第一 t 最後、其他點前後都有鄰居 | ✅ | 2026-11-17 加入（ckiseki 的 linked-list st-numbering）, test by CF1916F |
@@ -75,7 +75,7 @@
 | `4_Flow_Matching/Bipartite_Matching.cpp` | 二分圖最大匹配（O(m√n)）、最小點覆蓋、最大獨立集 | `graph/bipartitematching` **AC** 44 筆 · 0.516s/5s (10%) | 30 000 組 L, R ≤ 6（含重邊）：`matching()` vs bitmask DP；`cover()` vs 2^(L+R) 窮舉 | 需要外部 `N` | test by Lib-Checker Matching on Bipartite Graph; cover() by local brute force；2026-12-07 `cover()` 改用最後一次 `bfs()` 的 `dis` |
 | `4_Flow_Matching/Kuhn_Munkres.cpp` | 二分圖最大／最小權匹配（指派問題，O(n²m)） | `graph/assignment` **AC** 14 筆 · 0.165s/5s (3%) | 20 000 組 n ≤ m ≤ 7 vs 窮舉（12 545 組矩形 n < m、6 666 組 perfect 模式含負權） | 需要外部 `N` | test by CF 101239 C (World Finals' problem), Lib-Checker Assignment Problem |
 | `4_Flow_Matching/MincostMaxflow.cpp` | 最小費用最大流（可有負費用邊） | `graph/assignment#mcmf` **AC** 14 筆 · 1.417s/5s (28%) | 4 000 組 n ≤ 8、m ≤ 20 vs SPFA 最短路增廣（1 545 組負權、走 setpi；同一物件重複 `init`）（**修 bug**：`par[s]` 沒重設，重用物件會沿舊邊回溯）；負環：Flow Models 的「先把負邊流滿」歸約，20 000 組 vs 窮舉所有整數流（任意流量 / 最大流兩種） | 需要外部 `N` | test by Lib-Checker Assignment Problem, local stress vs SPFA reference |
-| `4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp` | 一般圖最大匹配 | `graph/general_matching` **AC** 12 筆 · 0.008s/5s (0%) | — | ✅ | test by Library Checker Matching on General Graph |
+| `4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp` | 一般圖最大匹配（O(n³ + nm)） | `graph/general_matching` **AC** 12 筆 · 0.008s/5s (0%) | 30 000 組多重圖 n ≤ 14 vs 位元 DP，並驗 `match` 是對稱、走真實邊、大小正確的匹配；n = 500 稠密圖與「長路徑掛三角形」各 < 0.04s（ASan）；4 個變異都抓得到 | ✅ | 2026-12-31 改成 Milmon 的寫法（52 → 36 行，無 LCA／DSU；介面不變）；test by Library Checker Matching on General Graph |
 | `4_Flow_Matching/Maximum_Weight_Matching.cpp` | 一般圖最大權匹配 | `graph/general_weighted_matching` **AC** 24 筆 · 0.315s/5s (6%) | 30 000 組 n ≤ 12 vs 位元 DP（權重 1–3 多平手、1–1000） | ✅ | test by Library Checker General Weighted Matching |
 | `4_Flow_Matching/SW-mincut.cpp` | 無向圖全域最小割（O(n³)） | — 無對應題 | 30 000 組 n≤11 vs 2^n 枚舉 | ✅ | — |
 | `4_Flow_Matching/BoundedFlow.cpp` | Dinic 最大流；有上下界的可行流／最大流／最小流 | — 無對應題 | 30 000 組 vs 枚舉整數流（可行/最大/最小，流量可為負）（`init` 補清匯點只是清理，不影響答案） | 需要外部 `N`、`INF` | Maximum boundedflow test by LOJ 116; Minimum boundedflow test by LOJ 117; Dinic test by NTUJ 184; local brute force (flows of either sign)；2026-11-25 縮短（80 → 67 行，行為與速度不變） |
@@ -93,7 +93,7 @@
 | `5_String/SA_LCP_becaido.cpp` | 後綴陣列 + LCP（倍增 O(n log n)） | `string/suffixarray#becaido` **AC** 50 筆 · 0.167s/5s (3%) | — | ✅ | test by caido, Lib-Checker Suffix Array |
 | `5_String/SA_Doubling.cpp` | 後綴陣列（倍增，短、好抄） | `string/suffixarray#doubling` **AC** 50 筆 · 0.216s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000（含週期串、字元 1～127），共 30 252 組 vs 暴力排序 | ✅ | 2026-12-07 放回書中：`SA_LCP_becaido` 的 `suffix_array()`（LCP 已在 LCP Array） |
 | `5_String/SAIS-C++20.cpp` | 後綴陣列（SA-IS，O(n)） | `string/suffixarray` **AC** 50 筆 · 0.181s/5s (4%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組 | ✅ | 2026-11-22 書中改用 SAIS.cpp（註解掉） |
-| `5_String/SAIS.cpp` | 後綴陣列（SA-IS，O(n)，最快） | `string/suffixarray#sais` **AC** 50 筆 · 0.064s/5s (1%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組；另 10 萬組 vs 暴力排序 | ✅ | 2026-11-22 改寫：教科書式 SA-IS（S/L 型、LMS、induce、命名遞迴），不用 C++20 ranges；n = 5e6 速度與 SAIS-C++20 相同 |
+| `5_String/SAIS.cpp` | 後綴陣列（SA-IS，O(n)，最快；可不加 sentinel） | `string/suffixarray#sais` **AC** 50 筆 · 0.067s/5s (1%) | σ≤3 窮舉 + 隨機 n≤3000，共 30 252 組，加 sentinel 與不加各驗一次；3 個變異都抓得到 | ✅ | 2026-12-31 改成 Milmon 的寫法（49 → 32 行；型別存在字元最低位；名字盡量照舊，`id`/`pos` 意義改變）；速度與舊版相同 |
 | `5_String/LCP_Array.cpp` | 由 SA 求相鄰後綴的 LCP（Kasai） | `string/number_of_substrings#lcp` **AC** 24 筆 · 0.065s/5s (1%) | 30 000 組 n≤2000（含週期串）vs 直接比相鄰後綴 | ✅ | SA 由 SAIS 產生；2026-11-17 從 SA_LCP_becaido 拆出（倍增 SA 刪掉） |
 | `5_String/Aho-Corasick_Automaton.cpp` | 多模式字串比對、AC 自動機上 DP | `string/aho_corasick` **AC** 72 筆 · 0.369s/5s (7%) | `fail[]` vs 最長後綴節點、沿 `to[]` 累加 `cnt[]` vs 樸素出現次數、`count()` vs 每個節點字串的樸素出現次數，100 000 組（含 `reset()` 重用） | 需要外部 `N`、`C`；字元以 `'a'` 為基底；根是 0 | std_abs 原檔 + macro 契約（2026-09-30 取代舊版，檔名改正為 Automaton）；`cnt[]` 在 `build()` 後是「以該節點結尾的 pattern 數」；另加 `count(s)` 回傳每個節點字串在 `s` 裡的出現次數（取代舊版的 `ord[]`/`solve()`） |
 | `5_String/MinimumRotation.cpp` | 字典序最小的循環位移 | — 無對應題 | 79 523 組（σ=3 n≤9 窮舉 + 週期串） | ✅ | test by CSES Minimal Rotation |
@@ -365,6 +365,9 @@
 - **fac_no_p**：複雜度註解跟著拿掉 `mpow` 改成 `O(p^k + log_p n)`。
 - **Segment Tree Beats**：新增純文字筆記（節點要維護什麼、chmin 三種情況、合併、tag 順序、複雜度），程式碼不放進書。
 - **Centroid Decomposition**：移出書（comment out）。
+
+## 2026-12-31
+- **三個黑盒模版改成 Milmon（QOJ blog 9836）的寫法**，直接取代原檔：Maximum Simple Graph Matching 52 → 36 行、Dominator Tree 42 → 35 行、SAIS 49 → 32 行。對外介面不變（`Matching(n)`／`add_edge`／`solve()`／`match[x] == n`；`DominatorTree()`、`DominatorTree(n)`／`work(root)`／`n`／`dfn`／`idom`；`sais(s, K)`，現在也可以不加 sentinel）。內部名字盡量沿用舊的（Dominator：`dfs`/`find`/`id`/`pa`/`semi`/`best`/`rG`/`bkt`/`dfcnt`；SAIS：`cnt`/`id`/`pos`/`ns`/`nsa`/`m`/`last`/`ty`；Matching：`Bfs`/`match`/`G`）。LC 全 AC、本地對拍全過，10 個變異全抓到；一般圖匹配新增對拍。速度：SAIS 與舊版相同；Dominator `work()` 在 gen_tree_2 上約慢 10–13%（25.6 → 28.6 ms；多讀 `dfn[pa[x]]`、陣列以點編號索引），gen_tree_00、random 反而較快。PDF 仍 25 頁，最後一欄空約 300pt。
 
 ## 2026-12-11
 - **本地對拍移出 Build Codebook**：新的 `stress-tests.yml`，PR 只跑 include（遞迴，含 `.pre.sh` 讀的模版）到改動檔案的測試（`verify/stress_select.py`），每週日與手動跑全部；push 到 master 只建 PDF、發 release。

@@ -1,49 +1,32 @@
-#define SZ(a) ((int)a.size())
-// s ends with a unique minimum 0, other values in [1, K)
-// returns sa of size n, sa[0] = n - 1 (the 0); O(n + K)
-vector<int> sais(const vector<int> &s, int K) {
-  int n = SZ(s);
-  vector<int> sa(n), cnt(K + 1), b, pos, id(n), ns;
-  if (n == 1) return sa;
-  vector<bool> ty(n, true); // S-type: s[i..] < s[i+1..]
-  for (int i = n - 2; i >= 0; i--)
-    ty[i] = s[i] == s[i + 1] ? ty[i + 1] : s[i] < s[i + 1];
-  auto lms = [&](int i) { return i && ty[i] && !ty[i - 1]; };
-  for (int x : s) cnt[x + 1]++;
-  FOR (c, 0, K - 1) cnt[c + 1] += cnt[c];
-  auto induce = [&](const vector<int> &v) {
-    sa.assign(n, -1);
-    b.assign(cnt.begin() + 1, cnt.end());
-    for (int i = SZ(v) - 1; i >= 0; i--)
-      sa[--b[s[v[i]]]] = v[i];
-    b.assign(cnt.begin(), cnt.end() - 1);
-    FOR (i, 0, n - 1) {
-      int j = sa[i] - 1;
-      if (j >= 0 && !ty[j]) sa[b[s[j]]++] = j;
-    }
-    b.assign(cnt.begin() + 1, cnt.end());
-    for (int i = n - 1; i >= 0; i--) {
-      int j = sa[i] - 1;
-      if (j >= 0 && ty[j]) sa[--b[s[j]]] = j;
-    }
-  };
-  FOR (i, 1, n - 1) if (lms(i)) pos.pb(i);
-  induce(pos);
-  auto same = [&](int x, int y) { // equal LMS substrings
-    for (int k = 0;; k++) {
-      if (s[x + k] != s[y + k]) return false;
-      if (k && (lms(x + k) || lms(y + k)))
-        return lms(x + k) && lms(y + k);
-    }
-  };
-  int m = 0, last = -1;
-  for (int p : sa) if (lms(p)) {
-    if (last >= 0 && !same(last, p)) m++;
-    id[p] = m, last = p;
+// s[i] in [0, K), no sentinel needed
+// returns sa of size n; O(n + K)
+vector<int> sais(vector<int> s, int K) {
+  int n = s.size(), last = n, m = 0, nl = 0;
+  if (n <= 1) return vector<int>(n);
+  vector<int> cnt(2 * K + 1), id(n), pos{n - 1}, nsa;
+  s.pb(-1);
+  for (int i = n; i--;) {
+    s[i] = 2 * s[i] + (2 * s[i] < s[i + 1]);
+    cnt[s[i] + 1]++;
+    if (s[i] % 2 < s[i + 1] % 2)
+      id[i + 1] = ++nl, pos.pb(i + 1);
   }
-  for (int p : pos) ns.pb(id[p]);
-  auto nsa = sais(ns, m + 1);
-  for (int &k : nsa) k = pos[k];
-  induce(nsa);
-  return sa;
+  partial_sum(cnt.begin(), cnt.end(), cnt.begin());
+  for (;;) {
+    vector<int> sa(n), head = cnt, tail = cnt;
+    for (int x : m ? nsa : pos) sa[head[s[x]]++] = x;
+    for (int ty : {0, 1}) FOR (i, 0, n - 1) {
+      int x = sa[ty ? n - 1 - i : i] - 1;
+      if (x >= 0 && (s[x] & 1) == ty)
+        sa[ty ? --tail[s[x] + 1] : head[s[x]]++] = x;
+    }
+    if (m || !nl) return sa;
+    vector<int> ns(nl + 1);
+    for (int x : sa) if (id[x]) {
+      int i = x, j = exchange(last, x);
+      while (s[i] == s[j] && (i == x || !id[i])) i++, j++;
+      ns[nl - id[x]] = m += (s[i] != s[j]);
+    }
+    for (int i : sais(ns, m + 1)) nsa.pb(pos[nl - i]);
+  }
 }

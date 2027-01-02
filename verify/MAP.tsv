@@ -8,6 +8,7 @@ convolution/min_plus_convolution_convex_arbitrary	min_plus_convolution_convex_ar
 convolution/convolution_mod	convolution_mod.cpp	7_Polynomial/NumberTheoryTransform.cpp	
 graph/bipartitematching	bipartitematching.cpp	4_Flow_Matching/BipartiteMatching.cpp	cover() (Konig min vertex cover) verified separately against exhaustive search on 30000 random graphs
 graph/general_matching	general_matching.cpp	4_Flow_Matching/MaximumSimpleGraphMatching.cpp	
+graph/general_matching#dsu	general_matching_dsu.cpp	4_Flow_Matching/MaximumSimpleGraphMatchingDSU.cpp	backup, not in the book: DSU over blossom labels
 graph/general_weighted_matching	general_weighted_matching.cpp	4_Flow_Matching/MaximumWeightMatching.cpp	
 polynomial/inv_of_formal_power_series	fps.cpp -DOP_INV	7_Polynomial/PolynomialOperation.cpp	
 polynomial/exp_of_formal_power_series	fps.cpp -DOP_EXP	7_Polynomial/PolynomialOperation.cpp	

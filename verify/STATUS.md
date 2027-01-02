@@ -76,6 +76,7 @@
 | `4_Flow_Matching/KuhnMunkres.cpp` | 二分圖最大／最小權匹配（指派問題，O(n²m)） | `graph/assignment` **AC** 14 筆 · 0.165s/5s (3%) | 20 000 組 n ≤ m ≤ 7 vs 窮舉（12 545 組矩形 n < m、6 666 組 perfect 模式含負權） | 需要外部 `N` | test by CF 101239 C (World Finals' problem), Lib-Checker Assignment Problem |
 | `4_Flow_Matching/MincostMaxflow.cpp` | 最小費用最大流（可有負費用邊） | `graph/assignment#mcmf` **AC** 14 筆 · 1.417s/5s (28%) | 4 000 組 n ≤ 8、m ≤ 20 vs SPFA 最短路增廣（1 545 組負權、走 setpi；同一物件重複 `init`）（**修 bug**：`par[s]` 沒重設，重用物件會沿舊邊回溯）；負環：Flow Models 的「先把負邊流滿」歸約，20 000 組 vs 窮舉所有整數流（任意流量 / 最大流兩種） | 需要外部 `N` | test by Lib-Checker Assignment Problem, local stress vs SPFA reference |
 | `4_Flow_Matching/MaximumSimpleGraphMatching.cpp` | 一般圖最大匹配（O(n³ + nm)） | `graph/general_matching` **AC** 12 筆 · 0.008s/5s (0%) | 30 000 組多重圖 n ≤ 14 vs 位元 DP，並驗 `match` 是對稱、走真實邊、大小正確的匹配；n = 500 稠密圖與「長路徑掛三角形」各 < 0.04s（ASan）；4 個變異都抓得到 | ✅ | 2026-12-31 改成 Milmon 的寫法（52 → 36 行，無 LCA／DSU；介面不變）；test by Library Checker Matching on General Graph |
+| `4_Flow_Matching/MaximumSimpleGraphMatchingDSU.cpp`（不在書中，備用） | 一般圖最大匹配（O(nm α(n))），大的稀疏圖用 | `graph/general_matching#dsu` **AC** 12 筆 · 0.008s/5s (0%) | 同書中版本的對拍（30 000 組 n ≤ 14 vs 位元 DP）；4 個植入錯誤都抓得到（另 3 個變異等價） | ✅ | 2027-01-01 加入：書中版本加上 blossom 標籤的 DSU（42 行）；test by Library Checker Matching on General Graph |
 | `4_Flow_Matching/MaximumWeightMatching.cpp` | 一般圖最大權匹配（O(n³)） | `graph/general_weighted_matching` **AC** 24 筆 · 0.315s/5s (6%) | 30 000 組 n ≤ 12 vs 位元 DP（權重 1–3 多平手、1–1000） | ✅ | 2026-12-31 改成 baluteshih gist 的寫法（144 → 93 行；名字沿用 `WeightGraph`/`edge`/`lab`/`match`/`g`/`st`/`flo`/`set_st`/`set_match`/`E`/`slk`；重邊取最大權）；test by Library Checker General Weighted Matching |
 | `4_Flow_Matching/SWMincut.cpp` | 無向圖全域最小割（O(n³)） | — 無對應題 | 30 000 組 n≤11 vs 2^n 枚舉 | ✅ | — |
 | `4_Flow_Matching/BoundedFlow.cpp` | Dinic 最大流；有上下界的可行流／最大流／最小流 | — 無對應題 | 30 000 組 vs 枚舉整數流（可行/最大/最小，流量可為負）（`init` 補清匯點只是清理，不影響答案） | 需要外部 `N`、`INF` | Maximum boundedflow test by LOJ 116; Minimum boundedflow test by LOJ 117; Dinic test by NTUJ 184; local brute force (flows of either sign)；2026-11-25 縮短（80 → 67 行，行為與速度不變） |
@@ -200,9 +201,9 @@
 ## 總計
 
 - 收錄模版：**116**（上面各章主表中在書裡的列；不含 `typo_check.sh`、`stress.sh`、`Primes`、`misc.py`）
-- `codebook/` 共 162 個檔案（2026-12-31 清理後；原 199）
+- `codebook/` 共 163 個檔案（2026-12-31 清理後 162；原 199）
 - 有 Library Checker AC 的：**59**
-- 有本地對拍的：**102**（書中模版被至少一個 `verify/stress/` 檔 `#include` 的，加上用 `.pre.sh`／prelude 測的 Fast_Walsh_Transform、Default_code；`verify/stress/` 共 110 個測試，其中 12 個只測書外模版）
+- 有本地對拍的：**102**（書中模版被至少一個 `verify/stress/` 檔 `#include` 的，加上用 `.pre.sh`／prelude 測的 Fast_Walsh_Transform、Default_code；`verify/stress/` 共 111 個測試，其中 13 個只測書外模版）
 - 兩種自動測試都沒有的：**4**（black_magic、Pragma、sanitize_fixer、simulated_annealing；都是片段或工具檔）
 
 ## 2026-09-27：stress test + 排版
@@ -484,3 +485,9 @@
 - **版面回到 25 頁**：CircleCover 改寫成函式（58 → 36 行，對拍 1 500 組通過）、Convexhull3D 縮短（66 → 59 行，介面不變，8 693 個凸包通過）、2D Convex hull 拿出書（10 行；Minkowski Sum、minMaxEnclosingRectangle 仍呼叫 `hull()`，比賽時要自己寫 Andrew）。
 - **hull() 需求寫在呼叫端**：Minkowski Sum、minMaxEnclosingRectangle、TangentPointToHull 註明輸入／輸出是「凸包、逆時針、無三點共線」，2D Convex hull 不在書中也看得懂要寫什麼。
 - **CircleCover**：註解補上複雜度 $O(n^2 \log n)$。
+
+## 2027-01-01
+- **新增書外備用 `MaximumSimpleGraphMatchingDSU.cpp`**（42 行，不進 PDF）：書中版本（36 行）每次縮 blossom 都用 `replace` 掃整個 `bl`，O(n)；這版把標籤合併改成標籤上的 DSU（`f[k] = B(ex[u])`，讀 `bl[v]` 一律經過 `B(v)`，`f` 跟著 `q` 長）。與書中版、舊 DSU 版（2026-12-30 以前，52 行）比較（答案皆相同）：
+  - 稀疏隨機圖 n = 1e5、m = 3e5：舊 1.08s、書中 10.4s、這版 0.31s；完全圖 n = 1501：0.088s／0.277s／0.086s；三角形鏈 n = 6e4：0.465s／0.645s／0.087s。
+  - 很多點必定沒配到時（不平衡二分圖，n = 3e4）：1.59s／2.00s／2.69s，這版最慢。三版都是每個沒配到的點重做一次 BFS，n = 1e5 時舊版 22s、書中版 27s。
+  - Library Checker（n ≤ 500）三版都在 7ms 內。
